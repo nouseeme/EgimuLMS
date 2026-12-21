@@ -1,0 +1,47 @@
+import { desc, eq } from "drizzle-orm";
+import { getDb, materials, users } from "@/db";
+import { requireUser } from "@/lib/auth";
+import {
+  ResourceLibraryClient,
+  type LibraryMaterialDTO,
+} from "./library-client";
+
+export const metadata = {
+  title: "Resource Library",
+};
+
+export default async function LibraryPage() {
+  const user = await requireUser();
+  const db = await getDb();
+
+  const [sharedMaterials, allUsers] = await Promise.all([
+    db
+      .select()
+      .from(materials)
+      .where(eq(materials.isShared, true))
+      .orderBy(desc(materials.createdAt)),
+    db.select().from(users),
+  ]);
+
+  const userMap = new Map(allUsers.map((u) => [u.id, u]));
+
+  const items: LibraryMaterialDTO[] = sharedMaterials.map((m) => ({
+    id: m.id,
+    type: m.type,
+    title: m.title,
+    authorName: userMap.get(m.authorId)?.name ?? "Mentor",
+    tags: m.tags,
+    youtubeVideoId: m.youtubeVideoId,
+    createdAtIso: m.createdAt.toISOString(),
+    href: `/library/${m.id}`,
+  }));
+
+  return (
+    <div className="max-w-[960px] mx-auto px-6 py-8">
+      <ResourceLibraryClient
+        items={items}
+        canCreate={user.role === "MENTOR" || user.role === "ADMIN"}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,284 @@
+import { notFound } from "next/navigation";
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import {
+  assignments,
+  checklistCompletions,
+  checklistItems,
+  classes,
+  classMaterials,
+  classMembers,
+  classSessions,
+  getDb,
+  materials,
+  menteeProfiles,
+  sessionSlotAttendance,
+  sessionSlots,
+  submissions,
+  users,
+  type AttendanceStatus,
+} from "@/db";
+import { requireUser } from "@/lib/auth";
+import { Badge } from "@/components/ui/badge";
+import {
+  ClassTabsClient,
+  type ClassAssignmentDTO,
+  type ClassMaterialDTO,
+  type ClassSessionDTO,
+} from "./class-tabs-client";
+
+export default async function ClassDetailPage({
+  params,
+}: {
+  params: Promise<{ classId: string }>;
+}) {
+  const user = await requireUser();
+  const { classId } = await params;
+  const db = await getDb();
+
+  const [cls] = await db
+    .select()
+    .from(classes)
+    .where(eq(classes.id, classId))
+    .limit(1);
+
+  if (!cls) notFound();
+
+  const [members, sessions, allUsers, allMenteeProfiles, matLinks, classAsgs] =
+    await Promise.all([
+      db.select().from(classMembers).where(eq(classMembers.classId, classId)),
+      db
+        .select()
+        .from(classSessions)
+        .where(eq(classSessions.classId, classId))
+        .orderBy(desc(classSessions.createdAt)),
+      db.select().from(users),
+      db.select().from(menteeProfiles),
+      db
+        .select()
+        .from(classMaterials)
+        .where(eq(classMaterials.classId, classId))
+        .orderBy(asc(classMaterials.orderIndex)),
+      db
+        .select()
+        .from(assignments)
+        .where(eq(assignments.classId, classId))
+        .orderBy(desc(assignments.createdAt)),
+    ]);
+
+  const sessionIds = sessions.map((s) => s.id);
+  const matIds = matLinks.map((l) => l.materialId);
+  const asgIds = classAsgs.map((a) => a.id);
+
+  const [slots, matRows, subRows, chkItemRows] = await Promise.all([
+    sessionIds.length > 0
+      ? db
+          .select()
+          .from(sessionSlots)
+          .where(inArray(sessionSlots.sessionId, sessionIds))
+          .orderBy(asc(sessionSlots.hourIndex))
+      : [],
+    matIds.length > 0
+      ? db.select().from(materials).where(inArray(materials.id, matIds))
+      : [],
+    asgIds.length > 0
+      ? db
+          .select()
+          .from(submissions)
+          .where(inArray(submissions.assignmentId, asgIds))
+      : [],
+    asgIds.length > 0
+      ? db
+          .select()
+          .from(checklistItems)
+          .where(inArray(checklistItems.assignmentId, asgIds))
+      : [],
+  ]);
+
+  const slotIds = slots.map((s) => s.id);
+  const chkItemIds = chkItemRows.map((c) => c.id);
+
+  const [attendanceRows, chkCompRows] = await Promise.all([
+    slotIds.length > 0
+      ? db
+          .select()
+          .from(sessionSlotAttendance)
+          .where(inArray(sessionSlotAttendance.slotId, slotIds))
+      : [],
+    chkItemIds.length > 0
+      ? db
+          .select()
+          .from(checklistCompletions)
+          .where(inArray(checklistCompletions.checklistItemId, chkItemIds))
+      : [],
+  ]);
+
+  const userMap = new Map(allUsers.map((u) => [u.id, u]));
+  const matMap = new Map(matRows.map((m) => [m.id, m]));
+
+  const attendanceBySlot = new Map<string, Record<string, AttendanceStatus>>();
+  for (const row of attendanceRows) {
+    const existing = attendanceBySlot.get(row.slotId) ?? {};
+    existing[row.menteeId] = row.status;
+    attendanceBySlot.set(row.slotId, existing);
+  }
+
+  const sessionDTOs: ClassSessionDTO[] = sessions.map((s) => ({
+    id: s.id,
+    title: s.title,
+    mentorName: userMap.get(s.mentorId)?.name ?? "—",
+    totalHours: s.totalHours,
+    status: s.status,
+    slots: slots
+      .filter((sl) => sl.sessionId === s.id)
+      .map((sl) => ({
+        id: sl.id,
+        hourIndex: sl.hourIndex,
+        startTimeUtc: sl.startTimeUtc.toISOString(),
+        endTimeUtc: sl.endTimeUtc.toISOString(),
+        breakEndUtc: sl.breakEndUtc.toISOString(),
+        meetLink: sl.meetLink,
+        attendance: attendanceBySlot.get(sl.id) ?? {},
+      })),
+  }));
+
+  const materialDTOs: ClassMaterialDTO[] = matLinks
+    .map((l) => matMap.get(l.materialId))
+    .filter((m): m is NonNullable<typeof m> => Boolean(m))
+    .map((m) => ({
+      id: m.id,
+      type: m.type,
+      title: m.title,
+      authorName: userMap.get(m.authorId)?.name ?? "Mentor",
+      tags: m.tags,
+      youtubeVideoId: m.youtubeVideoId,
+      isShared: m.isShared,
+    }));
+
+  const isStaff = user.role === "MENTOR" || user.role === "ADMIN";
+  const assignmentDTOs: ClassAssignmentDTO[] = classAsgs.map((a) => {
+    if (a.type === "WRITING") {
+      if (isStaff) {
+        const subs = subRows.filter((s) => s.assignmentId === a.id);
+        const submittedCount = subs.filter(
+          (s) => s.status === "SUBMITTED"
+        ).length;
+        return {
+          id: a.id,
+          type: a.type,
+          title: a.title,
+          description: a.description,
+          statusLabel:
+            submittedCount > 0
+              ? `${submittedCount} PERLU REVIEW`
+              : `${subs.length} DRAFT`,
+          statusTone: submittedCount > 0 ? "blue" : "gray",
+        };
+      }
+      const mySub = subRows.find(
+        (s) => s.assignmentId === a.id && s.menteeId === user.id
+      );
+      const st = mySub?.status ?? "BELUM DIMULAI";
+      const tone =
+        st === "APPROVED"
+          ? "green"
+          : st === "REVISION"
+            ? "amber"
+            : st === "SUBMITTED"
+              ? "blue"
+              : "gray";
+      return {
+        id: a.id,
+        type: a.type,
+        title: a.title,
+        description: a.description,
+        statusLabel: st,
+        statusTone: tone,
+      };
+    }
+
+    const items = chkItemRows.filter((i) => i.assignmentId === a.id);
+    const doneByMe = items.filter((i) =>
+      chkCompRows.some(
+        (c) => c.checklistItemId === i.id && c.userId === user.id
+      )
+    ).length;
+    return {
+      id: a.id,
+      type: a.type,
+      title: a.title,
+      description: a.description,
+      statusLabel: `CHECKLIST ${doneByMe}/${items.length}`,
+      statusTone: doneByMe === items.length && items.length > 0 ? "green" : "gray",
+    };
+  });
+
+  const menteeProfMap = new Map(allMenteeProfiles.map((p) => [p.userId, p]));
+
+  const mentees = members
+    .filter((m) => m.roleInClass === "MENTEE")
+    .map((m) => userMap.get(m.userId))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u))
+    .map((u) => {
+      const prof = menteeProfMap.get(u.id);
+      return {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        image: u.image,
+        profile: prof
+          ? {
+              phone: prof.phone,
+              educationLevel: prof.educationLevel,
+              schoolOrUniversity: prof.schoolOrUniversity,
+              major: prof.major,
+              graduationYear: prof.graduationYear,
+              gradeSource: prof.gradeSource,
+              lastGrade: prof.lastGrade,
+              targetScholarship: prof.targetScholarship,
+              targetDegree: prof.targetDegree,
+              targetMajor: prof.targetMajor,
+              targetUniversity: prof.targetUniversity,
+            }
+          : null,
+      };
+    });
+
+  return (
+    <div className="max-w-[960px] mx-auto px-6 py-8 space-y-6 egimu-panel-enter">
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <Badge
+            tone={
+              cls.program === "YTB"
+                ? "blue"
+                : cls.program === "TDV"
+                  ? "green"
+                  : "gray"
+            }
+          >
+            {cls.program}
+          </Badge>
+          <span className="text-[12px] text-subtle-foreground">
+            {mentees.length} mentee · {sessions.length} sesi
+          </span>
+        </div>
+        <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
+          {cls.name}
+        </h1>
+        {cls.description && (
+          <p className="text-[14px] text-muted-foreground">{cls.description}</p>
+        )}
+      </div>
+
+      <ClassTabsClient
+        classId={cls.id}
+        userRole={user.role}
+        currentUserId={user.id}
+        sessions={sessionDTOs}
+        materials={materialDTOs}
+        assignments={assignmentDTOs}
+        mentees={mentees}
+      />
+    </div>
+  );
+}
