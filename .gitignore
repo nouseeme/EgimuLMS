@@ -53,3 +53,6 @@ Desktop.ini
 *.swo
 .neon
 .agents/
+
+.vercel
+.env*
