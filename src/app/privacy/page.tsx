@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { BrandMark } from "@/components/ui/brand-mark";
 
 export const metadata = {
   title: "Kebijakan Privasi — EgimuLMS",
@@ -13,9 +14,7 @@ export default function PrivacyPolicyPage() {
       <header className="sticky top-0 z-20 h-14 bg-background/95 backdrop-blur-xs border-b border-[var(--border-subtle)]">
         <div className="max-w-[740px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="h-6 w-6 rounded-[var(--radius-sm)] bg-foreground text-background flex items-center justify-center text-[12px] font-semibold">
-              E
-            </span>
+            <BrandMark size="md" />
             <span className="text-[14px] font-semibold tracking-[-0.015em]">
               EgimuLMS
             </span>

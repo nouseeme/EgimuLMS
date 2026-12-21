@@ -24,6 +24,7 @@ import { authClient } from "@/lib/auth-client";
 import type { AppSessionUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { BrandMark } from "@/components/ui/brand-mark";
 import {
   NotificationBellPopover,
   type TopbarNotificationDTO,
@@ -278,9 +279,7 @@ export function AppShell({
           href="/dashboard"
           className="flex items-center gap-2 min-w-0 rounded-[var(--radius-sm)] px-1.5 py-1 hover:bg-[var(--sidebar-hover)] transition-colors"
         >
-          <span className="h-5 w-5 rounded-[var(--radius-sm)] bg-foreground text-background flex items-center justify-center text-[11px] font-semibold shrink-0">
-            E
-          </span>
+          <BrandMark size="sm" />
           <span className="text-[13.5px] font-semibold tracking-[-0.015em] truncate">
             EgimuLMS
           </span>

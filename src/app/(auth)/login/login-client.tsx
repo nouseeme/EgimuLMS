@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BrandMark } from "@/components/ui/brand-mark";
 import type { UserRole } from "@/db/schema";
 
 interface PreviewAccount {
@@ -81,10 +82,8 @@ export function LoginClient({
     <main className="min-h-screen bg-background flex flex-col justify-between px-6 py-10">
       {/* Top minimal header */}
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="h-7 w-7 rounded-[var(--radius-sm)] bg-foreground text-background flex items-center justify-center font-semibold text-[13px] tracking-tight">
-            E
-          </div>
+        <div className="flex items-center gap-2">
+          <BrandMark size="md" />
           <span className="font-semibold text-[15px] tracking-[-0.015em]">
             EgimuLMS
           </span>
