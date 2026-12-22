@@ -42,7 +42,7 @@ export function BulkWhitelistClient({
         toast.error(res.error);
         return;
       }
-      toast.success(`${res.count} email berhasil ditambahkan ke whitelist.`);
+      toast.success(`${res.count} email berhasil ditambahkan ke daftar akses.`);
       router.push("/admin/users");
       router.refresh();
     });
@@ -56,7 +56,7 @@ export function BulkWhitelistClient({
       <div className="flex items-center gap-2">
         <BackIconButton href="/admin/users" />
         <h1 className="text-[26px] font-bold tracking-[-0.025em] leading-tight">
-          Bulk Whitelist Email
+          Undang Email Massal
         </h1>
       </div>
 
@@ -85,9 +85,9 @@ export function BulkWhitelistClient({
             value={role}
             onChange={(e) => setRole(e.target.value as UserRole)}
           >
-            <option value="MENTEE">MENTEE (Peserta Cohort)</option>
-            <option value="MENTOR">MENTOR (Akan diarahkan ke Onboarding Mentor)</option>
-            <option value="ADMIN">ADMIN (Superuser)</option>
+            <option value="MENTEE">Mentee (Peserta Program)</option>
+            <option value="MENTOR">Mentor (Mengisi profil awal saat pertama masuk)</option>
+            <option value="ADMIN">Admin (Akses Penuh)</option>
           </Select>
         </label>
 
@@ -135,7 +135,7 @@ export function BulkWhitelistClient({
           Batal
         </Link>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Menyimpan..." : "Simpan ke Whitelist"}
+          {isPending ? "Menyimpan..." : "Simpan Daftar Akses"}
         </Button>
       </div>
     </form>

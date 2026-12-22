@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { BulkWhitelistClient } from "./whitelist-client";
 
 export const metadata = {
-  title: "Bulk Whitelist Email",
+  title: "Undang Email Massal",
 };
 
 export default async function AdminWhitelistPage() {

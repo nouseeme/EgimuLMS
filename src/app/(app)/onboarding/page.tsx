@@ -6,7 +6,7 @@ import {
 } from "./onboarding-forms";
 
 export const metadata = {
-  title: "Onboarding",
+  title: "Lengkapi Profil",
 };
 
 export default async function OnboardingPage() {

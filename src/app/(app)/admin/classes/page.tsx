@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { MasterSessionsClient } from "./master-sessions-client";
 
 export const metadata = {
-  title: "Kelola Kelas & Master Sesi",
+  title: "Kelola Kelas & Semua Sesi",
 };
 
 export default async function AdminClassesPage() {
@@ -32,7 +32,7 @@ export default async function AdminClassesPage() {
     <div className="max-w-[1040px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight">
-          Kelola Kelas & Master Sesi
+          Kelola Kelas & Semua Sesi
         </h1>
 
         <Link
@@ -126,7 +126,7 @@ export default async function AdminClassesPage() {
       {/* Master Sesi Lintas Kelas */}
       <section className="space-y-3">
         <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
-          Master Sesi ({allSessions.length})
+          Semua Sesi ({allSessions.length})
         </h2>
 
         <MasterSessionsClient

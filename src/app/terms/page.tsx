@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
 
 export const metadata = {
-  title: "Syarat & Ketentuan — EgimuLMS",
+  title: "Syarat & Ketentuan",
   description:
     "Syarat dan ketentuan penggunaan portal mentoring beasiswa EgimuLMS (lms.egimu.com).",
 };
@@ -51,7 +51,7 @@ export default function TermsPage() {
               EgimuLMS diperuntukkan khusus bagi peserta, mentor, dan admin yang
               email Google-nya terdaftar secara resmi pada program mentoring
               Egimu. Pengguna bertanggung jawab menjaga kerahasiaan akses akun
-              dan tautan kalender pribadi (`.ics`) masing-masing.
+              dan tautan kalender pribadi (.ics) masing-masing.
             </p>
           </section>
 
@@ -87,10 +87,10 @@ export default function TermsPage() {
             <p className="text-muted-foreground">
               Pertanyaan terkait syarat penggunaan ini dapat dikirimkan ke{" "}
               <a
-                href="mailto:egimuturki@gmail.com"
+                href="mailto:lms-support@egimu.com"
                 className="text-primary hover:underline"
               >
-                egimuturki@gmail.com
+                lms-support@egimu.com
               </a>
               .
             </p>

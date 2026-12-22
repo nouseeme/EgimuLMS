@@ -92,6 +92,12 @@ export function WritingWorkspaceClient({
   }
 
   function handleMentorStatusChange(status: SubmissionStatus) {
+    const labelMap: Record<SubmissionStatus, string> = {
+      DRAFT: "Draft",
+      SUBMITTED: "Dikumpulkan",
+      REVISION: "Perlu Revisi",
+      APPROVED: "Disetujui",
+    };
     startTransition(async () => {
       await mentorReviewUpdateAction({
         classId,
@@ -99,7 +105,7 @@ export function WritingWorkspaceClient({
         menteeId: targetMenteeId,
         status,
       });
-      toast.success(`Status diubah ke ${status}.`);
+      toast.success(`Status diubah ke ${labelMap[status]}.`);
       router.refresh();
     });
   }
@@ -110,7 +116,15 @@ export function WritingWorkspaceClient({
       <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-border">
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
           {!isStaff ? (
-            <Badge tone={STATUS_TONE[initialStatus]}>{initialStatus}</Badge>
+            <Badge tone={STATUS_TONE[initialStatus]}>
+              {initialStatus === "DRAFT"
+                ? "Draft"
+                : initialStatus === "SUBMITTED"
+                  ? "Dikumpulkan"
+                  : initialStatus === "REVISION"
+                    ? "Perlu Revisi"
+                    : "Disetujui"}
+            </Badge>
           ) : (
             menteeOptions.length > 0 && (
               <div className="w-full sm:w-[220px]">
@@ -161,10 +175,10 @@ export function WritingWorkspaceClient({
                 className="h-8 text-[12px] font-medium py-0"
                 aria-label="Status tugas"
               >
-                <option value="DRAFT">DRAFT</option>
-                <option value="SUBMITTED">SUBMITTED</option>
-                <option value="REVISION">REVISION</option>
-                <option value="APPROVED">APPROVED</option>
+                <option value="DRAFT">Draft</option>
+                <option value="SUBMITTED">Dikumpulkan</option>
+                <option value="REVISION">Perlu Revisi</option>
+                <option value="APPROVED">Disetujui</option>
               </Select>
             </div>
           )}

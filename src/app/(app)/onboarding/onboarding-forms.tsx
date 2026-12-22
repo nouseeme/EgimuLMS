@@ -54,7 +54,7 @@ export function MenteeOnboardingForm({
         toast.error(res.error);
         return;
       }
-      toast.success("Profil onboarding tersimpan. Selamat datang di EgimuLMS!");
+      toast.success("Profil berhasil disimpan. Selamat datang di EgimuLMS!");
       router.push("/dashboard");
       router.refresh();
     });
@@ -64,15 +64,15 @@ export function MenteeOnboardingForm({
     <form action={handleSubmit} className="space-y-8 egimu-panel-enter">
       <div>
         <div className="flex items-center gap-2 mb-2.5">
-          <Badge tone="green">Onboarding Mentee</Badge>
+          <Badge tone="green">Profil Awal Mentee</Badge>
           <span className="text-[12px] text-subtle-foreground">{email}</span>
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
           Lengkapi Profil Peserta
         </h1>
         <p className="mt-1.5 text-[14px] text-muted-foreground">
-          Data ini diringkas menjadi Mentee Snapshot Card agar mentor dapat
-          langsung memahami latar belakang & target beasiswamu saat review LoI.
+          Data ini akan tampil di kartu ringkasan profilmu agar mentor langsung
+          memahami latar belakang &amp; target beasiswamu saat review LoI.
         </p>
       </div>
 
@@ -274,15 +274,15 @@ export function MentorOnboardingForm({
     <form action={handleSubmit} className="space-y-8 egimu-panel-enter">
       <div>
         <div className="flex items-center gap-2 mb-2.5">
-          <Badge tone="blue">Onboarding Mentor</Badge>
+          <Badge tone="blue">Profil Awal Mentor</Badge>
           <span className="text-[12px] text-subtle-foreground">{email}</span>
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
           Lengkapi Profil Mentor
         </h1>
         <p className="mt-1.5 text-[14px] text-muted-foreground">
-          Akun kamu terdaftar sebagai Mentor di whitelist cohort. Lengkapi data
-          berikut untuk direktori mentor & rekap penugasan kelas.
+          Akunmu terdaftar sebagai Mentor. Lengkapi data berikut untuk direktori
+          mentor &amp; penugasan kelas.
         </p>
       </div>
 

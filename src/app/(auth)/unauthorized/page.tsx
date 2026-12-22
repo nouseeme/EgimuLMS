@@ -17,9 +17,16 @@ export default function UnauthorizedPage() {
           Akun Google Belum Terdaftar
         </h1>
         <p className="mt-2.5 text-[14px] text-muted-foreground leading-relaxed">
-          Portal EgimuLMS bersifat privat untuk peserta dan mentor cohort YTB &
-          TDV. Alamat email Google yang kamu gunakan belum masuk ke dalam daftar
-          whitelist.
+          Portal EgimuLMS khusus untuk peserta dan mentor program YTB &amp; TDV.
+          Alamat email Google yang kamu gunakan belum terdaftar. Jika butuh
+          bantuan akses, hubungi{" "}
+          <a
+            href="mailto:lms-support@egimu.com"
+            className="text-primary hover:underline"
+          >
+            lms-support@egimu.com
+          </a>
+          .
         </p>
         <div className="mt-6 pt-5 border-t border-border flex items-center gap-3">
           <Link

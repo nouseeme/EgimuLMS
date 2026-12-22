@@ -82,7 +82,7 @@ export function SmartLiveBanner({ slots }: { slots: LiveSlotItem[] }) {
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "primary", size: "md" })}
             >
-              Join GMeet Jam {liveSlot.hourIndex}
+              Gabung Google Meet · Jam {liveSlot.hourIndex}
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
             </a>
           )}
@@ -187,7 +187,7 @@ export function SmartLiveBanner({ slots }: { slots: LiveSlotItem[] }) {
             rel="noopener noreferrer"
             className={buttonVariants({ variant: "primary", size: "sm" })}
           >
-            Link GMeet Jam {upcomingToday.hourIndex}
+            Buka Google Meet · Jam {upcomingToday.hourIndex}
             <ExternalLink className="h-3 w-3" strokeWidth={1.6} />
           </a>
         )}

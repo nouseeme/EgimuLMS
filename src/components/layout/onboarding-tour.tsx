@@ -37,9 +37,9 @@ export function OnboardingTour({
           {
             element: "#tour-notifications",
             popover: {
-              title: "Notifikasi & Push Perangkat",
+              title: "Notifikasi Perangkat",
               description:
-                "Hover atau klik ikon lonceng untuk melihat notifikasi terbaru dan mengaktifkan notifikasi di perangkatmu.",
+                "Klik ikon lonceng untuk melihat notifikasi terbaru dan mengaktifkan notifikasi di perangkatmu.",
             },
           },
           {

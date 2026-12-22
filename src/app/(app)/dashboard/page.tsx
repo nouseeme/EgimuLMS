@@ -174,11 +174,17 @@ export default async function DashboardPage({
           (s) => s.assignmentId === asg.id && s.menteeId === user.id
         );
         if (sub?.status !== "APPROVED") {
-          const st = sub?.status ?? "BELUM MULAI";
+          const st = sub?.status ?? "BELUM_MULAI";
+          const statusLabelMap: Record<string, string> = {
+            BELUM_MULAI: "Belum Mulai",
+            DRAFT: "Draft",
+            SUBMITTED: "Menunggu Review",
+            REVISION: "Perlu Revisi",
+          };
           pendingMenteeTasks.push({
             id: asg.id,
             title: asg.title,
-            label: st,
+            label: statusLabelMap[st] ?? st,
             tone:
               st === "REVISION"
                 ? "amber"
@@ -292,7 +298,7 @@ export default async function DashboardPage({
                 className={buttonVariants({ variant: "outline", size: "md" })}
               >
                 <Plus className="h-4 w-4" strokeWidth={1.6} />
-                Bulk Whitelist
+                Undang Email Massal
               </Link>
               <Link
                 href="/admin/classes/new"
@@ -459,7 +465,9 @@ export default async function DashboardPage({
                         </p>
                       </div>
                       <Badge tone={r.status === "SUBMITTED" ? "blue" : "amber"}>
-                        {r.status}
+                        {r.status === "SUBMITTED"
+                          ? "Menunggu Review"
+                          : "Perlu Revisi"}
                       </Badge>
                     </Link>
                   ))}

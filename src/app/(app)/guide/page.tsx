@@ -22,14 +22,14 @@ const GUIDE_CONTENT: JSONContent = {
       content: [
         {
           type: "text",
-          text: "Seluruh jadwal sesi otomatis dikonversi ke zona waktu perangkatmu (WIB, WITA, WIT, atau TRT). Setiap 1 jam terdiri dari 45 menit sesi aktif dan 15 menit istirahat transisi link Google Meet.",
+          text: "Semua jadwal sesi otomatis menyesuaikan zona waktu perangkatmu (WIB, WITA, WIT, atau TRT). Setiap 1 jam terdiri dari 45 menit sesi aktif dan 15 menit jeda untuk berpindah tautan Google Meet.",
         },
       ],
     },
     {
       type: "heading",
       attrs: { level: 2 },
-      content: [{ type: "text", text: "2. Sinkronisasi Kalender ke HP (.ics)" }],
+      content: [{ type: "text", text: "2. Sinkronkan Jadwal ke Kalender" }],
     },
     {
       type: "bulletList",
@@ -43,7 +43,7 @@ const GUIDE_CONTENT: JSONContent = {
                 { type: "text", marks: [{ type: "bold" }], text: "iPhone / iPad: " },
                 {
                   type: "text",
-                  text: "Buka halaman Kalender → klik 'Sinkronkan ke Kalender HP' → Salin link → Calendar → Calendars → Add Subscription Calendar.",
+                  text: "Buka halaman Kalender → klik 'Sinkronkan ke Kalender' → Salin link → Calendar → Calendars → Add Subscription Calendar.",
                 },
               ],
             },
@@ -70,7 +70,7 @@ const GUIDE_CONTENT: JSONContent = {
       type: "heading",
       attrs: { level: 2 },
       content: [
-        { type: "text", text: "3. Pasang sebagai Aplikasi HP & Notifikasi Push (iOS / Android)" },
+        { type: "text", text: "3. Pasang di Layar Utama HP & Aktifkan Notifikasi (iOS / Android)" },
       ],
     },
     {
@@ -118,7 +118,7 @@ const GUIDE_CONTENT: JSONContent = {
       content: [
         {
           type: "text",
-          text: "Mentee dapat mengedit dokumen kapan saja dengan autosave otomatis. Mentor memberikan koreksi dengan menyeleksi teks lalu mengklik ikon komentar mengambang, dan menandai selesai dengan 'Mark as Done'.",
+          text: "Mentee dapat mengedit dokumen kapan saja dan perubahan tersimpan otomatis. Mentor cukup memblok teks lalu klik ikon komentar untuk memberi catatan, dan menandai selesai saat revisi beres.",
         },
       ],
     },

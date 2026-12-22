@@ -391,7 +391,7 @@ export function UnifiedCalendar({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline pt-0.5"
                       >
-                        Join Google Meet
+                        Gabung Google Meet
                         <ExternalLink className="h-3 w-3" strokeWidth={1.6} />
                       </a>
                     )}

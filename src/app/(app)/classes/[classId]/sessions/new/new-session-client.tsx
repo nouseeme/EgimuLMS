@@ -141,7 +141,7 @@ export function NewSessionClient({
           </label>
           <label className="block space-y-1.5">
             <span className="block text-[12.5px] font-medium text-foreground">
-              Jam Mulai Jam 1 ({tzLabel})
+              Waktu Mulai Sesi ({tzLabel})
             </span>
             <Input
               type="time"
@@ -191,7 +191,7 @@ export function NewSessionClient({
                         <Clock className="h-3 w-3" strokeWidth={1.6} />
                         {preview.activeRange}
                         <span className="text-subtle-foreground">
-                          (istirahat 15m)
+                          (istirahat 15 menit)
                         </span>
                       </span>
                     )}

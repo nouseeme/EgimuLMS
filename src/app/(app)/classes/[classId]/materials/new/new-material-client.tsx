@@ -220,7 +220,7 @@ export function NewMaterialClient({
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
                   <Badge tone={m.type === "VIDEO" ? "purple" : "blue"}>
-                    {m.type}
+                    {m.type === "VIDEO" ? "Video" : "Materi"}
                   </Badge>
                   <span className="text-[13.5px] font-medium text-foreground truncate">
                     {m.title}

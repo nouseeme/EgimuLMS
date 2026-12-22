@@ -84,7 +84,7 @@ export function SyncCalendarPopover({ icsUrl }: { icsUrl: string }) {
         onClick={() => setOpen((o) => !o)}
       >
         <Smartphone className="h-4 w-4" strokeWidth={1.6} />
-        Sinkronkan ke Kalender HP
+        Sinkronkan ke Kalender
       </Button>
 
       {open && (
@@ -128,7 +128,7 @@ export function SyncCalendarPopover({ icsUrl }: { icsUrl: string }) {
             <input
               type="text"
               readOnly
-              aria-label="Link langganan kalender (.ics)"
+              aria-label="Link langganan kalender"
               value={resolvedUrl}
               className="flex-1 h-8 rounded-[var(--radius-sm)] border border-border bg-secondary/50 px-2.5 text-[11.5px] font-mono text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 min-w-0"
             />

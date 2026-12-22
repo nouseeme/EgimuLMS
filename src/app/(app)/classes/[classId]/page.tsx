@@ -169,15 +169,22 @@ export default async function ClassDetailPage({
           description: a.description,
           statusLabel:
             submittedCount > 0
-              ? `${submittedCount} PERLU REVIEW`
-              : `${subs.length} DRAFT`,
+              ? `${submittedCount} Perlu Review`
+              : `${subs.length} Draft`,
           statusTone: submittedCount > 0 ? "blue" : "gray",
         };
       }
       const mySub = subRows.find(
         (s) => s.assignmentId === a.id && s.menteeId === user.id
       );
-      const st = mySub?.status ?? "BELUM DIMULAI";
+      const st = mySub?.status ?? "BELUM_DIMULAI";
+      const statusLabelMap: Record<string, string> = {
+        BELUM_DIMULAI: "Belum Dimulai",
+        DRAFT: "Draft",
+        SUBMITTED: "Dikumpulkan",
+        REVISION: "Perlu Revisi",
+        APPROVED: "Disetujui",
+      };
       const tone =
         st === "APPROVED"
           ? "green"
@@ -191,7 +198,7 @@ export default async function ClassDetailPage({
         type: a.type,
         title: a.title,
         description: a.description,
-        statusLabel: st,
+        statusLabel: statusLabelMap[st] ?? st,
         statusTone: tone,
       };
     }
@@ -207,7 +214,7 @@ export default async function ClassDetailPage({
       type: a.type,
       title: a.title,
       description: a.description,
-      statusLabel: `CHECKLIST ${doneByMe}/${items.length}`,
+      statusLabel: `Checklist ${doneByMe}/${items.length}`,
       statusTone: doneByMe === items.length && items.length > 0 ? "green" : "gray",
     };
   });

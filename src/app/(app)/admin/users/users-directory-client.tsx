@@ -202,7 +202,7 @@ export function UsersDirectoryClient({
   function handleRemoveWhitelist(id: string) {
     startTransition(async () => {
       await removeWhitelistEntry(id);
-      toast.success("Email dihapus dari whitelist.");
+      toast.success("Email dihapus dari daftar akses.");
     });
   }
 
@@ -213,7 +213,13 @@ export function UsersDirectoryClient({
         toast.error(res.error);
         return;
       }
-      toast.success(`Role ${name} diubah menjadi ${nextRole}.`);
+      const roleLabel =
+        nextRole === "ADMIN"
+          ? "Admin"
+          : nextRole === "MENTOR"
+            ? "Mentor"
+            : "Mentee";
+      toast.success(`Role ${name} diubah menjadi ${roleLabel}.`);
     });
   }
 
@@ -230,7 +236,7 @@ export function UsersDirectoryClient({
       toast.success(
         res.promotedExisting
           ? "Pengguna berhasil dipromosikan menjadi Admin."
-          : "Email Admin ditambahkan ke whitelist."
+          : "Email Admin ditambahkan ke daftar akses."
       );
     });
   }
@@ -248,7 +254,7 @@ export function UsersDirectoryClient({
           className={buttonVariants({ variant: "primary", size: "md" })}
         >
           <Plus className="h-4 w-4" strokeWidth={1.6} />
-          Bulk Whitelist
+          Undang Email Massal
         </Link>
       </div>
 
@@ -263,7 +269,7 @@ export function UsersDirectoryClient({
             { id: "mentors", label: `Mentor (${mentors.length})` },
             { id: "mentees", label: `Mentee (${mentees.length})` },
             { id: "admins", label: `Admin (${admins.length})` },
-            { id: "whitelist", label: `Whitelist (${whitelist.length})` },
+            { id: "whitelist", label: `Daftar Akses (${whitelist.length})` },
           ].map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -451,7 +457,7 @@ export function UsersDirectoryClient({
                         <td className="py-2.5 px-3 text-muted-foreground">
                           <p className="text-foreground">{m.university || "—"}</p>
                           <p className="text-[11.5px] text-subtle-foreground">
-                            {m.major || "Belum onboarding"}
+                            {m.major || "Belum melengkapi profil"}
                             {m.arrivalYear ? ` · Angkatan ${m.arrivalYear}` : ""}
                           </p>
                         </td>
@@ -491,9 +497,9 @@ export function UsersDirectoryClient({
                               className="h-7 text-[11.5px] py-0"
                               aria-label={`Ubah role ${m.name}`}
                             >
-                              <option value="MENTEE">MENTEE</option>
-                              <option value="MENTOR">MENTOR</option>
-                              <option value="ADMIN">ADMIN</option>
+                              <option value="MENTEE">Mentee</option>
+                              <option value="MENTOR">Mentor</option>
+                              <option value="ADMIN">Admin</option>
                             </Select>
                           </div>
                         </td>
@@ -564,7 +570,7 @@ export function UsersDirectoryClient({
                             {m.schoolOrUniversity || "—"}
                           </p>
                           <p className="text-[11.5px] text-subtle-foreground">
-                            {m.educationLevel || "Belum onboarding"}
+                            {m.educationLevel || "Belum melengkapi profil"}
                           </p>
                         </td>
                         <td className="py-2.5 px-3">
@@ -594,7 +600,7 @@ export function UsersDirectoryClient({
                           >
                             {m.hasCompletedOnboarding
                               ? "Aktif"
-                              : "Perlu Onboarding"}
+                              : "Belum Lengkapi Profil"}
                           </Badge>
                         </td>
                         <td className="py-2.5 px-3">
@@ -612,9 +618,9 @@ export function UsersDirectoryClient({
                               className="h-7 text-[11.5px] py-0"
                               aria-label={`Ubah role ${m.name}`}
                             >
-                              <option value="MENTEE">MENTEE</option>
-                              <option value="MENTOR">MENTOR</option>
-                              <option value="ADMIN">ADMIN</option>
+                              <option value="MENTEE">Mentee</option>
+                              <option value="MENTOR">Mentor</option>
+                              <option value="ADMIN">Admin</option>
                             </Select>
                           </div>
                         </td>
@@ -703,9 +709,9 @@ export function UsersDirectoryClient({
                           className="h-7 text-[11.5px] py-0"
                           aria-label={`Ubah role ${a.name}`}
                         >
-                          <option value="MENTEE">MENTEE</option>
-                          <option value="MENTOR">MENTOR</option>
-                          <option value="ADMIN">ADMIN</option>
+                          <option value="MENTEE">Mentee</option>
+                          <option value="MENTOR">Mentor</option>
+                          <option value="ADMIN">Admin</option>
                         </Select>
                       </div>
                     </td>
@@ -746,7 +752,11 @@ export function UsersDirectoryClient({
                             : "green"
                       }
                     >
-                      {w.role}
+                      {w.role === "ADMIN"
+                        ? "Admin"
+                        : w.role === "MENTOR"
+                          ? "Mentor"
+                          : "Mentee"}
                     </Badge>
                   </td>
                   <td className="py-2.5 px-3 text-[12px] text-muted-foreground">
@@ -765,7 +775,7 @@ export function UsersDirectoryClient({
                       size="icon"
                       disabled={isPending}
                       onClick={() => handleRemoveWhitelist(w.id)}
-                      aria-label={`Hapus ${w.email} dari whitelist`}
+                      aria-label={`Hapus ${w.email} dari daftar akses`}
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
                     </Button>

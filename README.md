@@ -5,8 +5,8 @@
 <h1 align="center">EgimuLMS</h1>
 
 <p align="center">
-  <strong>A modern Cohort & Mentoring LMS for high-touch learning programs.</strong><br />
-  Replace scattered documents, spreadsheets, and chat groups with one calm, self-hostable workspace.
+  <strong>A Cohort LMS &amp; Mentor Management platform for high-touch learning programs.</strong><br />
+  Manage classrooms, inline document reviews, mentee attendance, and mentor teaching hours in one self-hostable workspace.
 </p>
 
 ---
@@ -15,8 +15,8 @@
 
 - **Native Inline Document Review (`<DocumentEngine />`)**  
   Rich-text drafting and sentence-level mentor feedback built directly into the portal. Tracks structured review stages (`DRAFT` → `SUBMITTED` → `REVISION` → `APPROVED`), preserves review quotes across edits, and enforces mentor-only resolution on the server.
-- **Unified Group & 1-on-1 Classrooms**  
-  One classroom architecture powers both multi-mentee cohorts and private 1-on-1 mentoring—combining session schedules, attendance tracking, teaching-hour locking, substitute mentor reassignment, and personal `.ics` calendar feeds.
+- **Mentor Management, Attendance & Teaching-Hour Tracking**  
+  Run both group cohorts and 1-on-1 private mentoring on one unified classroom model. Track mentee attendance per session hour, reassign substitute mentors on individual sessions, lock completed sessions for accurate mentor payroll/hour reporting, and sync schedules via personal `.ics` feeds.
 - **Single-Source Resource Library & Collaborative Checklists**  
   Maintain curriculum materials once and sync across classes automatically. Includes dynamic Filter / Group / Sort, peer-progress checklists, unlisted video embeds, and threaded Q&A.
 - **Private Cohort Governance & Admin Inspect Mode**  

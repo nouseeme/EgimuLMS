@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
 
 export const metadata = {
-  title: "Kebijakan Privasi — EgimuLMS",
+  title: "Kebijakan Privasi",
   description:
     "Kebijakan privasi penggunaan data pengguna pada portal pembelajaran EgimuLMS (lms.egimu.com).",
 };
@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <p className="text-muted-foreground">
               Selama penggunaan portal, kami juga menyimpan data yang kamu
-              masukkan secara sukarela seperti profil akademik onboarding,
+              masukkan secara sukarela seperti profil akademik,
               catatan kehadiran sesi, tugas tulisan (mis. draft Letter of
               Intent), checklist berkas, dan komentar diskusi.
             </p>
@@ -71,12 +71,12 @@ export default function PrivacyPolicyPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-muted-foreground">
               <li>
-                Memverifikasi akses akun terhadap daftar whitelist cohort
-                EgimuLMS.
+                Memverifikasi apakah email Google kamu terdaftar sebagai peserta
+                atau mentor EgimuLMS.
               </li>
               <li>
                 Menampilkan jadwal kelas sesuai zona waktu perangkat serta
-                menyediakan langganan kalender pribadi (`.ics`).
+                menyediakan langganan kalender pribadi (.ics).
               </li>
               <li>
                 Memfasilitasi pendampingan mentor, review dokumen tugas, dan
@@ -92,9 +92,8 @@ export default function PrivacyPolicyPage() {
             <p className="text-muted-foreground">
               Kami tidak pernah menjual, menyewakan, atau membagikan data
               pribadi pengguna kepada pihak ketiga untuk kepentingan iklan. Data
-              disimpan secara terenkripsi pada layanan basis data terkelola dan
-              hanya dapat diakses oleh pemilik akun, mentor kelas terkait, serta
-              admin pengelola program.
+              disimpan secara aman dan terenkripsi, dan hanya dapat diakses oleh
+              pemilik akun, mentor kelas terkait, serta admin pengelola program.
             </p>
           </section>
 
@@ -107,10 +106,10 @@ export default function PrivacyPolicyPage() {
               pribadi kapan saja dengan menghubungi tim pengelola Egimu melalui
               email{" "}
               <a
-                href="mailto:egimuturki@gmail.com"
+                href="mailto:lms-support@egimu.com"
                 className="text-primary hover:underline"
               >
-                egimuturki@gmail.com
+                lms-support@egimu.com
               </a>
               .
             </p>

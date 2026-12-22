@@ -58,10 +58,10 @@ const SEGMENT_LABELS: Record<string, string> = {
   classes: "Ruang Kelas",
   library: "Resource Library",
   guide: "Panduan Penggunaan",
-  onboarding: "Onboarding",
+  onboarding: "Lengkapi Profil",
   admin: "Admin Panel",
   users: "Direktori Pengguna",
-  whitelist: "Bulk Whitelist",
+  whitelist: "Undang Email Massal",
   new: "Buat Baru",
   materials: "Materi",
   assignments: "Tugas",
@@ -597,6 +597,43 @@ export function AppShell({
 
         {/* Page canvas */}
         <main className="flex-1 min-w-0">{children}</main>
+
+        {/* Minimal platform copyright footer */}
+        <footer className="border-t border-[var(--border-subtle)] mt-auto">
+          <div className="max-w-[1040px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-subtle-foreground">
+            <span>
+              © {new Date().getFullYear()} EgimuLMS · Created by{" "}
+              <a
+                href="https://github.com/nouseeme"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+              >
+                Noufal Rizka
+              </a>
+            </span>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/privacy"
+                className="hover:text-foreground transition-colors"
+              >
+                Privasi
+              </Link>
+              <Link
+                href="/terms"
+                className="hover:text-foreground transition-colors"
+              >
+                Syarat &amp; Ketentuan
+              </Link>
+              <a
+                href="mailto:lms-support@egimu.com"
+                className="hover:text-foreground transition-colors"
+              >
+                lms-support@egimu.com
+              </a>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );

@@ -3,9 +3,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { HomeClient } from "@/components/home/home-client";
 
 export const metadata = {
-  title: "EgimuLMS — Portal Kelas Mentoring & Beasiswa",
+  title: "EgimuLMS — LMS & Manajemen Mentor untuk Program Pendampingan",
   description:
-    "Kelola jadwal kelas, absensi, materi belajar, dan review esai mentee di satu portal.",
+    "Kelola ruang kelas, review esai mentee, absensi peserta, dan tracking jam kerja mentor dalam satu portal.",
 };
 
 export default async function HomePage() {

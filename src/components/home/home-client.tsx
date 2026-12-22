@@ -183,10 +183,14 @@ const ROLE_DATA: Record<
   admin: {
     label: "Admin",
     badgeTone: "purple",
-    headline: "Atur kelas, peserta, dan akses login dengan rapi.",
+    headline: "Atur kelas, pantau kehadiran mentee, dan lacak jam mengajar mentor.",
     summary:
-      "Undang peserta secara massal, bagi kelas grup maupun privat, atur mentor pengganti, dan cek tampilan akun peserta atau mentor kapan saja.",
+      "Kelola seluruh operasional program dari satu tempat: undang peserta massal, atur mentor utama maupun pengganti, pantau rekap jam kerja mentor dan absensi mentee, serta cek tampilan akun peserta kapan saja.",
     highlights: [
+      {
+        title: "Rekap jam kerja mentor & kehadiran mentee",
+        detail: "Lihat total jam mengajar setiap mentor yang sudah terkunci per sesi sekaligus pantau tingkat kehadiran mentee di semua kelas.",
+      },
       {
         title: "Akses privat khusus peserta terdaftar",
         detail: "Hanya email Google yang didaftarkan Admin yang bisa masuk. Akun pertama yang login otomatis jadi Admin utama.",
@@ -195,16 +199,12 @@ const ROLE_DATA: Record<
         title: "Mode pantau akun (Inspect Mode)",
         detail: "Buka dashboard dan jadwal milik mentor atau mentee mana pun untuk membantu mereka saat ada kendala.",
       },
-      {
-        title: "Kelas grup dan privat pakai sistem yang sama",
-        detail: "Buat kelas berisi banyak peserta atau kelas 1-on-1 tanpa perlu pengaturan paket yang terpisah.",
-      },
     ],
-    previewTitle: "Panel Admin",
+    previewTitle: "Panel Admin & Manajemen Mentor",
     previewRows: [
-      { label: "Undang Peserta Batch Baru", meta: "42 email dimasukkan ke kelas otomatis", tone: "purple", status: "AKTIF" },
-      { label: "Ganti Mentor Sesi 4", meta: "Kelas Grup B dialihkan ke mentor pengganti", tone: "blue", status: "DIATUR" },
-      { label: "Pantau Akun · Nadia Kusuma", meta: "Melihat dashboard & jadwal mentee", tone: "gray", status: "PANTAU" },
+      { label: "Rekap Jam Mengajar · Fajar Pratama", meta: "18 jam terkunci · 3 kelas aktif", tone: "green", status: "18 JAM" },
+      { label: "Ganti Mentor Sesi 4 · Grup B", meta: "Dialihkan ke mentor pengganti", tone: "blue", status: "DIATUR" },
+      { label: "Kehadiran Mentee · Batch 2026", meta: "Rata-rata hadir 94% di 12 sesi", tone: "purple", status: "94% HADIR" },
     ],
   },
 };
@@ -498,13 +498,13 @@ export function HomeClient() {
             {/* Left: Clear headline & Primary CTA */}
             <div className="lg:col-span-5 lg:pt-4 space-y-5">
               <h1 className="hero-stagger text-[34px] sm:text-[44px] font-bold tracking-[-0.032em] leading-[1.1] text-foreground text-balance">
-                Portal kelas untuk program mentoring dan beasiswa.
+                LMS dan manajemen mentor untuk program pendampingan.
               </h1>
 
               <p className="hero-stagger text-[15.5px] text-muted-foreground leading-[1.65] max-w-[46ch]">
-                Kelola jadwal kelas, absensi, materi belajar, dan review esai
-                mentee di satu tempat—tanpa pindah-pindah antara dokumen,
-                spreadsheet, dan grup chat.
+                Kelola ruang kelas, review esai mentee, pantau absensi peserta,
+                dan lacak jam kerja mentor di satu portal—tanpa spreadsheet
+                terpisah atau grup chat yang berantakan.
               </p>
 
               <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
@@ -539,8 +539,8 @@ export function HomeClient() {
                   Review Esai Langsung
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
-                  Kelas Grup & Privat
+                  <ClipboardCheck className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
+                  Tracking Jam Mentor &amp; Absensi
                 </span>
               </div>
             </div>
@@ -991,15 +991,16 @@ export function HomeClient() {
               <div className="lg:col-span-5 order-1 lg:order-2 space-y-3.5">
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-primary">
                   <Calendar className="h-4 w-4" strokeWidth={1.8} />
-                  <span>Kelas, Jadwal & Absensi</span>
+                  <span>Manajemen Mentor, Jadwal &amp; Absensi</span>
                 </div>
                 <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground leading-snug">
-                  Satu format kelas untuk bimbingan grup maupun privat 1-on-1.
+                  Lacak jam kerja mentor dan kehadiran mentee di kelas grup maupun 1-on-1.
                 </h3>
                 <p className="text-[14px] text-muted-foreground leading-relaxed">
-                  Setiap pertemuan sudah memuat tautan meeting, daftar hadir yang
-                  tersimpan otomatis, dan penguncian sesi agar jam mengajar
-                  mentor terekap rapi tanpa perlu rekap manual di spreadsheet.
+                  Setiap pertemuan memuat tautan Google Meet, absensi mentee yang
+                  tersimpan otomatis, penugasan mentor pengganti, serta penguncian
+                  sesi untuk merekap total jam kerja setiap mentor secara akurat
+                  tanpa spreadsheet manual.
                 </p>
               </div>
             </div>
@@ -1302,7 +1303,7 @@ export function HomeClient() {
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
                 <a
-                  href="mailto:egimuturki@gmail.com"
+                  href="mailto:lms-support@egimu.com"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
                     "rounded-full px-4 h-10 text-[14px]"
@@ -1348,10 +1349,10 @@ export function HomeClient() {
               Syarat & Ketentuan
             </Link>
             <a
-              href="mailto:egimuturki@gmail.com"
+              href="mailto:lms-support@egimu.com"
               className="hover:text-foreground transition-colors"
             >
-              egimuturki@gmail.com
+              lms-support@egimu.com
             </a>
           </div>
         </div>

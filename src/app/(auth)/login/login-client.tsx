@@ -48,7 +48,9 @@ export function LoginClient({
         errorCallbackURL: "/unauthorized",
       });
     } catch {
-      toast.error("Gagal memulai login Google. Pastikan konfigurasi OAuth aktif.");
+      toast.error(
+        "Gagal memulai login Google. Silakan coba lagi atau hubungi lms-support@egimu.com."
+      );
       setGoogleLoading(false);
     }
   }
@@ -99,7 +101,7 @@ export function LoginClient({
           {previewMode && (
             <Badge tone="blue" className="mb-3">
               <Sparkles className="h-3 w-3" strokeWidth={1.75} />
-              Preview Mode · Seed DB Lokal (No Auth)
+              Mode Demo · Data Contoh Lokal
             </Badge>
           )}
           {!previewMode && needsFirstAdminSetup && (
@@ -110,15 +112,15 @@ export function LoginClient({
           )}
           <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
             {!previewMode && needsFirstAdminSetup
-              ? "Inisialisasi Admin Pertama"
+              ? "Atur Admin Pertama"
               : "Masuk ke Portal Mentoring"}
           </h1>
           <p className="mt-2 text-[14px] text-muted-foreground leading-relaxed">
             {previewMode
               ? "Pilih peran di bawah untuk meninjau aplikasi langsung dengan data contoh cohort YTB & TDV."
               : needsFirstAdminSetup
-                ? "Belum ada Admin di sistem. Akun Google pertama yang masuk akan otomatis ditetapkan sebagai Admin utama, lalu pendaftaran ditutup menjadi khusus whitelist."
-                : "Gunakan akun Google yang telah didaftarkan (whitelist) oleh Admin cohort EgimuLMS."}
+                ? "Belum ada Admin terdaftar. Akun Google pertama yang masuk akan menjadi Admin utama, lalu akses login hanya terbuka untuk email yang diundang."
+                : "Gunakan akun Google yang sudah didaftarkan oleh Admin EgimuLMS."}
           </p>
         </div>
 
@@ -156,13 +158,25 @@ export function LoginClient({
             <div className="pt-4 border-t border-border text-[12.5px] text-muted-foreground space-y-1.5">
               <p className="font-medium text-foreground">
                 {needsFirstAdminSetup
-                  ? "Mode Inisialisasi Satu Kali"
+                  ? "Pengaturan Awal (Sekali Saja)"
                   : "Akses Cohort Privat"}
               </p>
               <p>
-                {needsFirstAdminSetup
-                  ? "Segera setelah Admin pertama berhasil masuk, akses login otomatis terkunci khusus untuk email yang diundang melalui menu Whitelist."
-                  : "Hanya email yang sudah diundang oleh Admin yang dapat masuk. Jika kamu peserta baru dan belum bisa login, hubungi koordinator program YTB/TDV."}
+                {needsFirstAdminSetup ? (
+                  "Setelah Admin pertama masuk, akses login otomatis terkunci khusus untuk email yang diundang oleh Admin."
+                ) : (
+                  <>
+                    Hanya email yang sudah diundang oleh Admin yang dapat masuk.
+                    Jika kamu peserta baru dan belum bisa login, hubungi{" "}
+                    <a
+                      href="mailto:lms-support@egimu.com"
+                      className="text-primary hover:underline"
+                    >
+                      lms-support@egimu.com
+                    </a>
+                    .
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -201,7 +215,13 @@ export function LoginClient({
                           <span className="font-medium text-[14px] text-foreground truncate">
                             {acc.name}
                           </span>
-                          <Badge tone={tone}>{acc.role}</Badge>
+                          <Badge tone={tone}>
+                            {acc.role === "ADMIN"
+                              ? "Admin"
+                              : acc.role === "MENTOR"
+                                ? "Mentor"
+                                : "Mentee"}
+                          </Badge>
                         </div>
                         <p className="text-[12.5px] text-muted-foreground truncate mt-0.5">
                           {acc.subtitle}
@@ -223,7 +243,7 @@ export function LoginClient({
             {onboardingAccounts.length > 0 && (
               <div className="pt-4 border-t border-border">
                 <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground mb-2">
-                  Uji Coba Alur Onboarding Pertama Kali
+                  Uji Coba Formulir Profil Awal
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {onboardingAccounts.map((acc) => (
@@ -256,7 +276,17 @@ export function LoginClient({
 
       {/* Minimal footer */}
       <footer className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px] text-subtle-foreground">
-        <span>EgimuLMS · Mentoring Beasiswa Turki YTB & TDV</span>
+        <span>
+          © {new Date().getFullYear()} EgimuLMS · Created by{" "}
+          <a
+            href="https://github.com/nouseeme"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+          >
+            Noufal Rizka
+          </a>
+        </span>
         <div className="flex items-center gap-4">
           <Link
             href="/privacy"

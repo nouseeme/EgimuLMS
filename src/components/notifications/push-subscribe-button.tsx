@@ -42,7 +42,7 @@ export function PushSubscribeButton() {
     const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
     if (!vapidPublicKey) {
       toast.info(
-        "VAPID key belum dikonfigurasi di .env (lihat docs/SETUP_INFRA.md)."
+        "Notifikasi perangkat belum tersedia saat ini. Hubungi lms-support@egimu.com untuk bantuan."
       );
       return;
     }

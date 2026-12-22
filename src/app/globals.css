@@ -221,6 +221,15 @@
   }
 }
 
+.egimu-drawer-right-enter {
+  transform: translateX(0);
+  transition: transform 220ms var(--ease-drawer);
+
+  @starting-style {
+    transform: translateX(100%);
+  }
+}
+
 .egimu-backdrop-enter {
   opacity: 1;
   transition: opacity 180ms ease;
@@ -267,6 +276,7 @@
   .egimu-panel-enter,
   .egimu-popover-enter,
   .egimu-drawer-enter,
+  .egimu-drawer-right-enter,
   .egimu-check-enter {
     transform: none;
     transition: opacity 150ms ease;
@@ -407,12 +417,17 @@
 
 .egimu-editor .ProseMirror .egimu-inline-hl-empty {
   display: inline-block;
-  width: 6px;
+  width: 9px;
   height: 1.05em;
   vertical-align: text-bottom;
   margin: 0 2px;
   border-radius: 2px;
   background-color: var(--badge-amber-bg);
-  border: 1px solid var(--badge-amber-border);
+  border: 1.5px solid var(--badge-amber-border);
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.egimu-editor .ProseMirror .egimu-inline-hl-empty:hover {
+  border-color: var(--badge-amber-fg);
 }

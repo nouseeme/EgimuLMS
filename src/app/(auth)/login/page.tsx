@@ -59,7 +59,7 @@ export default async function LoginPage() {
           name: "Noufal Rizka",
           email: "admin@egimu.com",
           role: "ADMIN" as const,
-          subtitle: "Superuser · Kelola Cohort & Whitelist",
+          subtitle: "Admin Utama · Kelola Kelas & Daftar Akses",
           onboardingDone: true,
         },
         {
@@ -67,7 +67,7 @@ export default async function LoginPage() {
           name: "Rafi Ramadhan",
           email: "rafi.mentee@egimu.com",
           role: "MENTEE" as const,
-          subtitle: "Tes alur Form Onboarding Mentee baru",
+          subtitle: "Coba formulir profil awal Mentee baru",
           onboardingDone: false,
         },
         {
@@ -75,7 +75,7 @@ export default async function LoginPage() {
           name: "Kak Reza Mahendra",
           email: "reza.mentor@egimu.com",
           role: "MENTOR" as const,
-          subtitle: "Tes alur Form Onboarding Mentor baru",
+          subtitle: "Coba formulir profil awal Mentor baru",
           onboardingDone: false,
         },
       ]

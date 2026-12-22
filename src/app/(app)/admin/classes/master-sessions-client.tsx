@@ -33,7 +33,7 @@ export function MasterSessionsClient({
   function handleChangeMentor(sessionId: string, mentorId: string) {
     startTransition(async () => {
       await adminChangeSessionMentorAction({ sessionId, mentorId });
-      toast.success("Mentor bertugas pada sesi diperbarui.");
+      toast.success("Mentor pengajar sesi diperbarui.");
     });
   }
 
@@ -59,7 +59,7 @@ export function MasterSessionsClient({
           <tr className="border-b border-border text-[11.5px] font-medium text-subtle-foreground">
             <th className="py-2 pr-4 font-medium">Sesi</th>
             <th className="py-2 px-3 font-medium">Kelas</th>
-            <th className="py-2 px-3 font-medium">Mentor Bertugas (Pengganti)</th>
+            <th className="py-2 px-3 font-medium">Mentor Pengajar</th>
             <th className="py-2 px-3 font-medium">Durasi</th>
             <th className="py-2 px-3 font-medium">Status</th>
             <th className="py-2 pl-3 text-right font-medium">Kontrol Admin</th>

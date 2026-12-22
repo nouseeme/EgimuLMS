@@ -465,7 +465,7 @@ export function ClassTabsClient({
                                     "self-start sm:self-auto shrink-0 ml-5 sm:ml-0"
                                   )}
                                 >
-                                  Join GMeet Jam {slot.hourIndex}
+                                  Gabung Google Meet · Jam {slot.hourIndex}
                                   <ExternalLink
                                     className="h-3 w-3"
                                     strokeWidth={1.6}
@@ -834,7 +834,7 @@ export function ClassTabsClient({
                         </div>
                       ) : (
                         <p className="text-[12.5px] text-subtle-foreground">
-                          Mentee belum melengkapi profil onboarding.
+                          Mentee belum melengkapi profilnya.
                         </p>
                       )}
                     </div>
