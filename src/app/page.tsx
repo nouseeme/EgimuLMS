@@ -6,6 +6,17 @@ export const metadata = {
   title: "EgimuLMS — LMS & Manajemen Mentor untuk Program Pendampingan",
   description:
     "Kelola ruang kelas, review esai mentee, absensi peserta, dan tracking jam kerja mentor dalam satu portal.",
+  openGraph: {
+    title: "EgimuLMS — LMS & Manajemen Mentor untuk Program Pendampingan",
+    description:
+      "Kelola ruang kelas, review esai mentee, absensi peserta, dan tracking jam kerja mentor dalam satu portal.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EgimuLMS — LMS & Manajemen Mentor untuk Program Pendampingan",
+    description:
+      "Kelola ruang kelas, review esai mentee, absensi peserta, dan tracking jam kerja mentor dalam satu portal.",
+  },
 };
 
 export default async function HomePage() {

@@ -9,16 +9,31 @@ const inter = Inter({
   display: "swap",
 });
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lms.egimu.com";
+const SITE_TITLE = "EgimuLMS — LMS & Manajemen Mentor";
+const SITE_DESCRIPTION =
+  "Kelola ruang kelas, review esai mentee, absensi peserta, dan tracking jam kerja mentor dalam satu portal.";
+
 export const metadata: Metadata = {
   title: {
-    default: "EgimuLMS — Mentoring Beasiswa Turki",
+    default: SITE_TITLE,
     template: "%s · EgimuLMS",
   },
-  description:
-    "Cohort & Mentoring LMS Portal untuk program persiapan beasiswa Turki YTB & TDV.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://lms.egimu.com"
-  ),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(APP_URL),
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: APP_URL,
+    siteName: "EgimuLMS",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

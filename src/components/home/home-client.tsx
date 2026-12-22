@@ -263,10 +263,125 @@ const CUSTOMIZABILITY_PILLARS = [
   },
 ];
 
+const REVIEW_STAGES = [
+  {
+    id: "draft",
+    label: "Draft",
+    tone: "gray" as const,
+    actor: "Mentee",
+    title: "Menulis draf dengan template otomatis",
+    detail:
+      "Mentee mengetik esai langsung di portal dengan simpan otomatis. Profil pendidikan dan target kampus sudah tersambung ke dokumen.",
+  },
+  {
+    id: "submitted",
+    label: "Dikumpulkan",
+    tone: "blue" as const,
+    actor: "Mentee → Mentor",
+    title: "Masuk ke antrean review mentor",
+    detail:
+      "Begitu dikumpulkan, mentor menerima notifikasi dan draf muncul di daftar antrean review pada dashboard mentor.",
+  },
+  {
+    id: "revision",
+    label: "Perlu Revisi",
+    tone: "amber" as const,
+    actor: "Mentor",
+    title: "Komentar langsung pada kalimat terkait",
+    detail:
+      "Mentor memblok kalimat untuk memberi catatan. Kutipan asli tetap tersimpan meski teks direvisi sampai mentor menandainya selesai.",
+  },
+  {
+    id: "approved",
+    label: "Disetujui",
+    tone: "green" as const,
+    actor: "Mentor",
+    title: "Draf final siap digunakan",
+    detail:
+      "Seluruh catatan selesai dan status tugas berubah menjadi Disetujui, terekam rapi di progres kelas mentee.",
+  },
+] as const;
+
+const CLASSROOM_TABS = [
+  {
+    id: "sessions",
+    name: "Sesi & Absensi",
+    icon: Calendar,
+    badge: "2 Jam · Terkunci",
+    title: "Pertemuan 4 · Bedah Proposal & LoI",
+    meta: "Mentor: Fajar Pratama · Hadir 12/12 mentee · Link Google Meet per jam",
+  },
+  {
+    id: "materials",
+    name: "Materi",
+    icon: BookOpen,
+    badge: "Terhubung Bank Materi",
+    title: "Kerangka Letter of Intent & Riset",
+    meta: "Diedit sekali di Bank Materi, otomatis terbarui di semua kelas tertaut.",
+  },
+  {
+    id: "videos",
+    name: "Video",
+    icon: Play,
+    badge: "Rekaman Kelas",
+    title: "Rekaman Bedah Esai Batch 2026 — Sesi 3",
+    meta: "Putar rekaman unlisted langsung di halaman kelas tanpa perlu buka link terpisah.",
+  },
+  {
+    id: "assignments",
+    name: "Tugas",
+    icon: ClipboardCheck,
+    badge: "Esai & Checklist",
+    title: "Draft Letter of Intent + Checklist Berkas",
+    meta: "Gabungkan tugas menulis ber-review inline dan checklist kelengkapan berkas.",
+  },
+  {
+    id: "mentees",
+    name: "Daftar Mentee",
+    icon: Users,
+    badge: "12 Peserta",
+    title: "Direktori Profil Akademik Mentee",
+    meta: "Lihat asal kampus, nilai akhir, jurusan, dan target universitas tiap peserta.",
+  },
+] as const;
+
+const INITIAL_DEMO_CHECKLIST = [
+  {
+    id: "chk1",
+    text: "Legalisir ijazah & transkrip nilai bahasa Inggris",
+    done: true,
+    basePeers: 10,
+  },
+  {
+    id: "chk2",
+    text: "Minta dua surat rekomendasi dari dosen / atasan",
+    done: true,
+    basePeers: 8,
+  },
+  {
+    id: "chk3",
+    text: "Finalisasi Letter of Intent & unggah ke portal",
+    done: false,
+    basePeers: 5,
+  },
+];
+
 export function HomeClient() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const heroTiltRef = useRef<HTMLDivElement>(null);
   const workspaceBodyRef = useRef<HTMLDivElement>(null);
+  const stageDetailRef = useRef<HTMLDivElement>(null);
+  const stageProgressRef = useRef<HTMLDivElement>(null);
+  const classroomPreviewRef = useRef<HTMLDivElement>(null);
+  const checklistBarRef = useRef<HTMLDivElement>(null);
   const rolePanelRef = useRef<HTMLDivElement>(null);
+  const rolePillRef = useRef<HTMLDivElement>(null);
+  const roleBtnRefs = useRef<Record<RoleTab, HTMLButtonElement | null>>({
+    mentee: null,
+    mentor: null,
+    admin: null,
+  });
 
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("review");
   const [comments, setComments] = useState<DemoComment[]>(INITIAL_COMMENTS);
@@ -275,13 +390,58 @@ export function HomeClient() {
   const [sessionLocked, setSessionLocked] = useState(false);
   const [libraryQuery, setLibraryQuery] = useState("");
   const [libraryTag, setLibraryTag] = useState<string>("Semua");
+  const [stageIdx, setStageIdx] = useState<number>(2);
+  const [classroomTabIdx, setClassroomTabIdx] = useState<number>(0);
+  const [demoChecklist, setDemoChecklist] = useState(INITIAL_DEMO_CHECKLIST);
   const [roleTab, setRoleTab] = useState<RoleTab>("mentee");
 
   const { contextSafe } = useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
+      // Position initial Role Switcher sliding pill
+      const initialBtn = roleBtnRefs.current[roleTab];
+      if (initialBtn && rolePillRef.current) {
+        gsap.set(rolePillRef.current, {
+          x: initialBtn.offsetLeft,
+          width: initialBtn.offsetWidth,
+        });
+      }
+
+      // Initial checklist progress bar scale
+      if (checklistBarRef.current) {
+        const doneCount = demoChecklist.filter((i) => i.done).length;
+        gsap.set(checklistBarRef.current, {
+          scaleX: doneCount / demoChecklist.length,
+        });
+      }
+
+      // Initial stage progress bar scale
+      if (stageProgressRef.current) {
+        gsap.set(stageProgressRef.current, {
+          scaleX: (stageIdx + 1) / REVIEW_STAGES.length,
+        });
+      }
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Scroll progress hairline under sticky header
+        if (progressBarRef.current) {
+          gsap.fromTo(
+            progressBarRef.current,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.2,
+              },
+            }
+          );
+        }
+
         gsap.from(".hero-stagger", {
           y: 16,
           opacity: 0,
@@ -335,56 +495,177 @@ export function HomeClient() {
         });
       });
 
+      // Subtle pointer perspective tilt on desktop fine-pointer only (gsap.quickTo)
+      mm.add(
+        "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
+        () => {
+          const el = heroTiltRef.current;
+          if (!el) return;
+          gsap.set(el, { transformPerspective: 1000 });
+          const rotX = gsap.quickTo(el, "rotationX", {
+            duration: 0.45,
+            ease: "power3.out",
+          });
+          const rotY = gsap.quickTo(el, "rotationY", {
+            duration: 0.45,
+            ease: "power3.out",
+          });
+
+          const onMove = (e: MouseEvent) => {
+            const rect = el.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            rotY(nx * 3);
+            rotX(-ny * 3);
+          };
+          const onLeave = () => {
+            rotX(0);
+            rotY(0);
+          };
+
+          el.addEventListener("mousemove", onMove);
+          el.addEventListener("mouseleave", onLeave);
+          return () => {
+            el.removeEventListener("mousemove", onMove);
+            el.removeEventListener("mouseleave", onLeave);
+          };
+        }
+      );
+
       return () => mm.revert();
     },
     { scope: containerRef }
   );
 
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const handleSwitchWorkspaceTab = contextSafe((nextTab: WorkspaceTab) => {
     if (nextTab === workspaceTab) return;
     setWorkspaceTab(nextTab);
-    if (workspaceBodyRef.current) {
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReduced) {
+    if (workspaceBodyRef.current && !prefersReducedMotion()) {
+      gsap.fromTo(
+        workspaceBodyRef.current,
+        { opacity: 0, y: 6 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.22,
+          ease: "power2.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity",
+        }
+      );
+    }
+  });
+
+  const handleSelectStage = contextSafe((idx: number) => {
+    if (idx === stageIdx) return;
+    setStageIdx(idx);
+    const reduced = prefersReducedMotion();
+    if (stageProgressRef.current) {
+      gsap.to(stageProgressRef.current, {
+        scaleX: (idx + 1) / REVIEW_STAGES.length,
+        duration: reduced ? 0 : 0.32,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+    if (stageDetailRef.current && !reduced) {
+      gsap.fromTo(
+        stageDetailRef.current,
+        { opacity: 0, y: 6 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.22,
+          ease: "power2.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity",
+        }
+      );
+    }
+  });
+
+  const handleSelectClassroomTab = contextSafe((idx: number) => {
+    if (idx === classroomTabIdx) return;
+    setClassroomTabIdx(idx);
+    if (classroomPreviewRef.current && !prefersReducedMotion()) {
+      gsap.fromTo(
+        classroomPreviewRef.current,
+        { opacity: 0, y: 6 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.22,
+          ease: "power2.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity",
+        }
+      );
+    }
+  });
+
+  const handleToggleDemoChecklist = contextSafe(
+    (id: string, checkboxEl: HTMLSpanElement | null) => {
+      const next = demoChecklist.map((item) =>
+        item.id === id ? { ...item, done: !item.done } : item
+      );
+      setDemoChecklist(next);
+      const reduced = prefersReducedMotion();
+      const doneCount = next.filter((i) => i.done).length;
+      if (checklistBarRef.current) {
+        gsap.to(checklistBarRef.current, {
+          scaleX: doneCount / next.length,
+          duration: reduced ? 0 : 0.35,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      }
+      if (checkboxEl && !reduced) {
         gsap.fromTo(
-          workspaceBodyRef.current,
-          { opacity: 0, y: 6 },
+          checkboxEl,
+          { scale: 0.72 },
           {
-            opacity: 1,
-            y: 0,
-            duration: 0.22,
-            ease: "power2.out",
+            scale: 1,
+            duration: 0.3,
+            ease: "back.out(2.2)",
             overwrite: "auto",
-            clearProps: "transform,opacity",
+            clearProps: "transform",
           }
         );
       }
     }
-  });
+  );
 
   const handleSwitchRole = contextSafe((nextRole: RoleTab) => {
     if (nextRole === roleTab) return;
     setRoleTab(nextRole);
-    if (rolePanelRef.current) {
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReduced) {
-        gsap.fromTo(
-          rolePanelRef.current,
-          { opacity: 0, y: 8 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.24,
-            ease: "power2.out",
-            overwrite: "auto",
-            clearProps: "transform,opacity",
-          }
-        );
-      }
+    const reduced = prefersReducedMotion();
+    const btn = roleBtnRefs.current[nextRole];
+    if (btn && rolePillRef.current) {
+      gsap.to(rolePillRef.current, {
+        x: btn.offsetLeft,
+        width: btn.offsetWidth,
+        duration: reduced ? 0 : 0.28,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+    if (rolePanelRef.current && !reduced) {
+      gsap.fromTo(
+        rolePanelRef.current,
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.24,
+          ease: "power2.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity",
+        }
+      );
     }
   });
 
@@ -428,14 +709,22 @@ export function HomeClient() {
   });
 
   const currentRole = ROLE_DATA[roleTab];
+  const currentStage = REVIEW_STAGES[stageIdx];
+  const currentClassroomTab = CLASSROOM_TABS[classroomTabIdx];
+  const demoChecklistDoneCount = demoChecklist.filter((i) => i.done).length;
 
   return (
     <div
       ref={containerRef}
       className="min-h-screen bg-background text-foreground flex flex-col"
     >
-      {/* Sticky Navigation */}
+      {/* Sticky Navigation + GSAP Scroll Progress Hairline */}
       <header className="sticky top-0 z-30 h-14 bg-background/95 backdrop-blur-xs border-b border-[var(--border-subtle)]">
+        <div
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary origin-left scale-x-0 pointer-events-none"
+        />
         <div className="max-w-[1120px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 group">
             <BrandMark size="md" />
@@ -545,9 +834,12 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Right: Interactive Product Preview */}
+            {/* Right: Interactive Product Preview (with subtle quickTo pointer tilt on desktop) */}
             <div className="hero-canvas lg:col-span-7">
-              <div className="rounded-[var(--radius-lg)] border border-border bg-background shadow-[var(--shadow-popover)] overflow-hidden">
+              <div
+                ref={heroTiltRef}
+                className="rounded-[var(--radius-lg)] border border-border bg-background shadow-[var(--shadow-popover)] overflow-hidden will-change-transform"
+              >
                 {/* Window Bar + Tabs */}
                 <div className="px-3.5 py-2.5 border-b border-[var(--border-subtle)] bg-secondary/60 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -905,40 +1197,65 @@ export function HomeClient() {
                 </ul>
               </div>
 
-              <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
-                  <span className="text-[13px] font-semibold text-foreground">
-                    Tahap Pengerjaan & Review
-                  </span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <Badge tone="gray">DRAFT</Badge>
-                    <ArrowRight className="h-3 w-3 text-subtle-foreground" />
-                    <Badge tone="blue">SUBMITTED</Badge>
-                    <ArrowRight className="h-3 w-3 text-subtle-foreground" />
-                    <Badge tone="amber">REVISION</Badge>
-                    <ArrowRight className="h-3 w-3 text-subtle-foreground" />
-                    <Badge tone="green">APPROVED</Badge>
+              <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6 space-y-4">
+                <div className="space-y-3 pb-3.5 border-b border-[var(--border-subtle)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-foreground">
+                      Tahap Pengerjaan &amp; Review
+                    </span>
+                    <span className="text-[11.5px] text-subtle-foreground">
+                      Klik tahap untuk melihat alurnya
+                    </span>
+                  </div>
+                  <div
+                    role="tablist"
+                    aria-label="Tahap pengerjaan dokumen"
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                  >
+                    {REVIEW_STAGES.map((stage, idx) => {
+                      const active = idx === stageIdx;
+                      return (
+                        <button
+                          key={stage.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => handleSelectStage(idx)}
+                          className={cn(
+                            "egimu-press rounded-[var(--radius)] border px-2.5 py-2 text-left cursor-pointer transition-colors",
+                            active
+                              ? "border-primary bg-[var(--badge-blue-bg)]/50"
+                              : "border-border bg-secondary/35 hover:bg-secondary/70"
+                          )}
+                        >
+                          <Badge tone={stage.tone}>{stage.label}</Badge>
+                          <p className="text-[11px] text-subtle-foreground mt-1 truncate">
+                            {stage.actor}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
+                    <div
+                      ref={stageProgressRef}
+                      className="h-full w-full bg-primary origin-left rounded-full"
+                    />
                   </div>
                 </div>
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
-                  <div className="rounded-[var(--radius)] bg-secondary/60 p-3.5 space-y-1.5">
-                    <p className="font-semibold text-foreground">
-                      Tampilan Bersih & Fokus
+                <div
+                  ref={stageDetailRef}
+                  className="rounded-[var(--radius)] bg-secondary/50 p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[13.5px] font-semibold text-foreground">
+                      {currentStage.title}
                     </p>
-                    <p className="text-muted-foreground leading-relaxed">
-                      Mendukung judul, daftar poin, dan tabel sehingga nyaman dipakai
-                      untuk menulis esai panjang maupun membaca materi.
-                    </p>
+                    <Badge tone={currentStage.tone}>{currentStage.label}</Badge>
                   </div>
-                  <div className="rounded-[var(--radius)] bg-secondary/60 p-3.5 space-y-1.5">
-                    <p className="font-semibold text-foreground">
-                      Profil Mentee di Samping Draf
-                    </p>
-                    <p className="text-muted-foreground leading-relaxed">
-                      Data jurusan, latar belakang, dan kampus tujuan mentee
-                      langsung terlihat saat mentor memberi masukan.
-                    </p>
-                  </div>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">
+                    {currentStage.detail}
+                  </p>
                 </div>
               </div>
             </div>
@@ -954,37 +1271,49 @@ export function HomeClient() {
                     Bisa untuk Grup maupun Privat
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-                  {[
-                    { name: "Sesi & Absensi", icon: Calendar, active: true },
-                    { name: "Materi", icon: BookOpen, active: false },
-                    { name: "Video", icon: Play, active: false },
-                    { name: "Tugas", icon: ClipboardCheck, active: false },
-                    { name: "Daftar Mentee", icon: Users, active: false },
-                  ].map((item) => {
+                <div
+                  role="tablist"
+                  aria-label="Eksplorasi tab ruang kelas"
+                  className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center"
+                >
+                  {CLASSROOM_TABS.map((item, idx) => {
                     const Icon = item.icon;
+                    const active = idx === classroomTabIdx;
                     return (
-                      <div
-                        key={item.name}
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => handleSelectClassroomTab(idx)}
                         className={cn(
-                          "rounded-[var(--radius)] px-2.5 py-3 border flex flex-col items-center gap-1.5",
-                          item.active
+                          "egimu-press rounded-[var(--radius)] px-2.5 py-3 border flex flex-col items-center gap-1.5 cursor-pointer transition-colors",
+                          active
                             ? "border-[var(--badge-blue-border)] bg-[var(--badge-blue-bg)] text-[var(--badge-blue-fg)]"
-                            : "border-border bg-secondary/40 text-muted-foreground"
+                            : "border-border bg-secondary/40 text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
                         )}
                       >
                         <Icon className="h-4 w-4" strokeWidth={1.7} />
                         <span className="text-[11.5px] font-medium leading-tight">
                           {item.name}
                         </span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12.5px] text-muted-foreground">
-                  <span>• Atur mentor pengganti per sesi</span>
-                  <span>• Sinkron ke kalender HP (.ics)</span>
-                  <span>• Notifikasi otomatis ke peserta</span>
+                <div
+                  ref={classroomPreviewRef}
+                  className="rounded-[var(--radius)] border border-[var(--border-subtle)] bg-secondary/40 px-4 py-3 space-y-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[13px] font-semibold text-foreground">
+                      {currentClassroomTab.title}
+                    </p>
+                    <Badge tone="blue">{currentClassroomTab.badge}</Badge>
+                  </div>
+                  <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+                    {currentClassroomTab.meta}
+                  </p>
                 </div>
               </div>
 
@@ -1024,46 +1353,66 @@ export function HomeClient() {
 
               <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-foreground">
-                    Checklist Berkas Bersama
-                  </span>
-                  <Badge tone="green">Progres Terlihat</Badge>
+                  <div>
+                    <span className="text-[13px] font-semibold text-foreground">
+                      Checklist Berkas Bersama
+                    </span>
+                    <p className="text-[11.5px] text-subtle-foreground">
+                      Klik item untuk mencoba progres checklist
+                    </p>
+                  </div>
+                  <Badge tone={demoChecklistDoneCount === demoChecklist.length ? "green" : "blue"}>
+                    {demoChecklistDoneCount}/{demoChecklist.length} selesai
+                  </Badge>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                  <div
+                    ref={checklistBarRef}
+                    className="h-full w-full bg-primary origin-left rounded-full"
+                  />
                 </div>
                 <div className="space-y-2">
-                  {[
-                    { text: "Legalisir ijazah & transkrip nilai bahasa Inggris", done: true, peers: "11/12 mentee selesai" },
-                    { text: "Minta dua surat rekomendasi dari dosen / atasan", done: true, peers: "9/12 mentee selesai" },
-                    { text: "Finalisasi Letter of Intent & unggah ke portal", done: false, peers: "5/12 mentee selesai" },
-                  ].map((item) => (
-                    <div
-                      key={item.text}
-                      className="rounded-[var(--radius)] border border-border px-3.5 py-2.5 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={cn(
-                            "h-4 w-4 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0 border",
-                            item.done
-                              ? "bg-primary border-primary text-primary-foreground"
-                              : "border-border bg-background"
-                          )}
-                        >
-                          {item.done && <Check className="h-3 w-3" strokeWidth={2.2} />}
+                  {demoChecklist.map((item) => {
+                    const peersDone = item.basePeers + (item.done ? 1 : 0);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={(e) => {
+                          const box = e.currentTarget.querySelector<HTMLSpanElement>(
+                            "[data-chk-box]"
+                          );
+                          handleToggleDemoChecklist(item.id, box);
+                        }}
+                        className="egimu-press w-full text-left rounded-[var(--radius)] border border-border px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-secondary/40 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            data-chk-box="true"
+                            className={cn(
+                              "h-4 w-4 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0 border transition-colors",
+                              item.done
+                                ? "bg-primary border-primary text-primary-foreground"
+                                : "border-border bg-background"
+                            )}
+                          >
+                            {item.done && <Check className="h-3 w-3" strokeWidth={2.2} />}
+                          </span>
+                          <span
+                            className={cn(
+                              "text-[13px] truncate",
+                              item.done ? "text-muted-foreground line-through" : "text-foreground"
+                            )}
+                          >
+                            {item.text}
+                          </span>
+                        </div>
+                        <span className="text-[11.5px] text-subtle-foreground shrink-0 tabular-nums">
+                          {peersDone}/12 mentee selesai
                         </span>
-                        <span
-                          className={cn(
-                            "text-[13px] truncate",
-                            item.done ? "text-muted-foreground line-through" : "text-foreground"
-                          )}
-                        >
-                          {item.text}
-                        </span>
-                      </div>
-                      <span className="text-[11.5px] text-subtle-foreground shrink-0 tabular-nums">
-                        {item.peers}
-                      </span>
-                    </div>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -1089,8 +1438,13 @@ export function HomeClient() {
               <div
                 role="tablist"
                 aria-label="Pilih peran pengguna"
-                className="inline-flex items-center gap-1 rounded-[var(--radius)] bg-secondary p-1 border border-border self-start"
+                className="relative inline-flex items-center gap-1 rounded-[var(--radius)] bg-secondary p-1 border border-border self-start"
               >
+                <div
+                  ref={rolePillRef}
+                  aria-hidden="true"
+                  className="absolute top-1 bottom-1 left-0 rounded-[var(--radius-sm)] bg-background shadow-[var(--shadow-xs)] pointer-events-none"
+                />
                 {(
                   [
                     { id: "mentee", label: "Mentee", icon: GraduationCap },
@@ -1103,14 +1457,17 @@ export function HomeClient() {
                   return (
                     <button
                       key={item.id}
+                      ref={(el) => {
+                        roleBtnRefs.current[item.id] = el;
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleSwitchRole(item.id)}
                       className={cn(
-                        "egimu-press inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[13px] font-medium cursor-pointer",
+                        "relative z-10 inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[13px] font-medium cursor-pointer transition-colors",
                         active
-                          ? "bg-background text-foreground shadow-[var(--shadow-xs)]"
+                          ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >
