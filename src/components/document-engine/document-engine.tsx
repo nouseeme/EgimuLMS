@@ -16,11 +16,9 @@ import { TableHeader } from "@tiptap/extension-table-header";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import {
-  AlertCircle,
+  ArrowUp,
   Bold,
   Check,
-  CheckCircle2,
-  CornerDownRight,
   Heading2,
   Italic,
   List,
@@ -33,9 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import type { InlineCommentThread } from "./types";
 
 export type DocumentEngineMode =
@@ -660,11 +656,24 @@ export function DocumentEngine({
     }
   }
 
-  function renderThreadCard(
+  function getInitials(name: string) {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("");
+  }
+
+  function renderThreadItem(
     thread: InlineCommentThread,
     opts?: { inDrawer?: boolean }
   ) {
-    const isSelected = selectedCommentId === thread.id;
+    const replyVal = replyDrafts[thread.id] ?? "";
+    const hasReplyText = replyVal.trim().length > 0;
+    const isMentorAuthor =
+      thread.authorRole === "MENTOR" || thread.authorRole === "ADMIN";
+
     return (
       <div
         key={thread.id}
@@ -675,120 +684,129 @@ export function DocumentEngine({
           }
         }}
         className={cn(
-          "rounded-[var(--radius)] border p-3 space-y-2 transition-colors",
-          thread.isDone
-            ? "border-border bg-secondary/35 opacity-85"
-            : isSelected
-              ? "border-foreground/25 bg-background shadow-[var(--shadow-card)]"
-              : "border-border bg-background hover:border-foreground/15"
+          "space-y-2.5 transition-colors",
+          opts?.inDrawer
+            ? "px-5 py-4 hover:bg-secondary/35 cursor-pointer"
+            : "p-4",
+          thread.isDone && "opacity-65"
         )}
       >
-        {/* Orphaned Comment */}
-        {thread.isOrphaned && (
-          <div className="rounded-[var(--radius-sm)] bg-[var(--badge-amber-bg)]/80 border border-[var(--badge-amber-border)] px-2.5 py-1.5 space-y-1">
-            <p className="text-[11px] font-medium text-[var(--badge-amber-fg)] flex items-center gap-1">
-              <AlertCircle className="h-3 w-3 shrink-0" />
-              Teks asli diubah
-            </p>
-            <p className="text-[11.5px] italic text-muted-foreground">
+        {/* Subtle quote context: only in drawer or when orphaned */}
+        {thread.isOrphaned ? (
+          <p className="text-[11.5px] text-[var(--badge-amber-fg)] leading-snug line-clamp-2">
+            Teks asli diubah · &ldquo;{thread.originalQuote}&rdquo;
+          </p>
+        ) : (
+          opts?.inDrawer &&
+          thread.originalQuote && (
+            <p className="text-[11.5px] text-subtle-foreground truncate">
               &ldquo;{thread.originalQuote}&rdquo;
             </p>
-          </div>
+          )
         )}
 
-        {!thread.isOrphaned && thread.originalQuote && (
-          <p className="text-[11.5px] italic text-muted-foreground border-l-2 border-border pl-2 line-clamp-2">
-            &ldquo;{thread.originalQuote}&rdquo;
-          </p>
-        )}
-
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[12.5px] font-semibold text-foreground leading-snug">
+        {/* Author + Minimal Icon Actions (Google Docs style) */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-6 w-6 rounded-full bg-secondary text-foreground text-[10.5px] font-semibold inline-flex items-center justify-center shrink-0">
+              {getInitials(thread.authorName)}
+            </span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-[13px] font-semibold text-foreground truncate">
                 {thread.authorName}
               </span>
-              {(thread.authorRole === "MENTOR" ||
-                thread.authorRole === "ADMIN") && (
-                <Badge tone="blue" className="py-0 text-[10.5px]">
+              {isMentorAuthor && (
+                <span className="text-[11px] font-medium text-primary shrink-0">
                   Mentor
-                </Badge>
+                </span>
               )}
             </div>
           </div>
 
-          {isMentorReview ? (
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleDone(thread.id);
-                }}
-                title={thread.isDone ? "Batal selesai" : "Tandai selesai"}
-                className={cn(
-                  "egimu-press inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors",
-                  thread.isDone
-                    ? "bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border-[var(--badge-green-border)]"
-                    : "bg-background text-muted-foreground border-border hover:bg-secondary hover:text-foreground"
-                )}
-              >
-                <Check className="h-3 w-3" strokeWidth={2} />
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDeleteInlineThread(thread.id);
-                }}
-                title="Hapus komentar"
-                aria-label="Hapus komentar"
-                className="egimu-press h-6 w-6 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-destructive cursor-pointer transition-colors"
-              >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-            </div>
-          ) : (
-            thread.isDone && (
-              <Badge tone="green">
-                <CheckCircle2 className="h-3 w-3" />
-                Done
-              </Badge>
-            )
-          )}
+          <div className="flex items-center gap-0.5 shrink-0">
+            {isMentorReview ? (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleDone(thread.id);
+                  }}
+                  title={thread.isDone ? "Buka kembali" : "Tandai selesai"}
+                  aria-label={thread.isDone ? "Buka kembali" : "Tandai selesai"}
+                  className={cn(
+                    "egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center cursor-pointer transition-colors",
+                    thread.isDone
+                      ? "text-[var(--badge-green-fg)] bg-[var(--badge-green-bg)]"
+                      : "text-subtle-foreground hover:text-primary hover:bg-secondary"
+                  )}
+                >
+                  <Check className="h-4 w-4" strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteInlineThread(thread.id);
+                  }}
+                  title="Hapus komentar"
+                  aria-label="Hapus komentar"
+                  className="egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:text-destructive hover:bg-secondary cursor-pointer transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+                </button>
+              </>
+            ) : (
+              thread.isDone && (
+                <span className="text-[11px] font-medium text-[var(--badge-green-fg)]">
+                  Selesai
+                </span>
+              )
+            )}
+          </div>
         </div>
 
-        <p className="text-[13px] text-foreground/90 leading-relaxed">
+        {/* Comment Body */}
+        <p className="text-[13.5px] text-foreground/90 leading-[1.55]">
           {thread.content}
         </p>
 
+        {/* Replies (flat hairline separation, no nested box) */}
         {thread.replies.length > 0 && (
-          <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2 pl-2">
-            {thread.replies.map((r) => (
-              <div key={r.id} className="space-y-0.5">
-                <div className="flex items-center gap-1.5">
-                  <CornerDownRight className="h-3 w-3 text-subtle-foreground" />
-                  <span className="text-[12px] font-medium text-foreground">
-                    {r.authorName}
-                  </span>
-                  {(r.authorRole === "MENTOR" || r.authorRole === "ADMIN") && (
-                    <Badge tone="blue">Mentor</Badge>
-                  )}
+          <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2.5">
+            {thread.replies.map((r) => {
+              const rMentor =
+                r.authorRole === "MENTOR" || r.authorRole === "ADMIN";
+              return (
+                <div key={r.id} className="space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[12.5px] font-semibold text-foreground">
+                      {r.authorName}
+                    </span>
+                    {rMentor && (
+                      <span className="text-[10.5px] font-medium text-primary">
+                        Mentor
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">
+                    {r.content}
+                  </p>
                 </div>
-                <p className="text-[12.5px] text-muted-foreground pl-4">
-                  {r.content}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
+        {/* Minimal Pill Reply Input (no separate boxed button) */}
         {currentUser && !thread.isDone && (
-          <div className="pt-1.5 flex items-center gap-1.5">
+          <div
+            className="pt-1 relative flex items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <input
               type="text"
-              value={replyDrafts[thread.id] ?? ""}
+              value={replyVal}
               onChange={(e) =>
                 setReplyDrafts((prev) => ({
                   ...prev,
@@ -803,16 +821,18 @@ export function DocumentEngine({
               }}
               placeholder="Balas..."
               aria-label="Balas komentar"
-              className="flex-1 h-7 rounded-[var(--radius-sm)] border border-input bg-background px-2 text-[12px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+              className="w-full h-8 rounded-full bg-secondary/75 pl-3.5 pr-9 text-[12.5px] text-foreground placeholder:text-subtle-foreground border border-transparent focus:border-border focus:bg-background focus:outline-none transition-colors"
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => handleAddReply(thread.id)}
-            >
-              Balas
-            </Button>
+            {hasReplyText && (
+              <button
+                type="button"
+                onClick={() => handleAddReply(thread.id)}
+                aria-label="Kirim balasan"
+                className="egimu-press absolute right-1 h-6 w-6 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center hover:bg-primary-hover cursor-pointer"
+              >
+                <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -823,21 +843,19 @@ export function DocumentEngine({
     <div className="relative w-full">
       {/* Minimalist Single-Canvas Editor */}
       <div className="space-y-3 w-full">
-        {/* Mobile Top Comment Trigger (only on assignment modes, mobile viewports) */}
+        {/* Mobile Top Comment Trigger (understated, no box-in-box) */}
         {showCommentRail && (
-          <div className="flex md:hidden items-center justify-between gap-2">
+          <div className="flex md:hidden items-center justify-end">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="egimu-press inline-flex items-center gap-2 rounded-[var(--radius)] border border-border bg-background px-3 py-1.5 text-[12.5px] font-medium text-foreground hover:bg-secondary cursor-pointer"
+              className="egimu-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/70 cursor-pointer transition-colors"
             >
-              <MessageSquare className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
-              <span>Komentar</span>
-              <Badge tone={openCommentCount > 0 ? "amber" : "gray"}>
-                {openCommentCount > 0
-                  ? `${openCommentCount} aktif`
-                  : syncedComments.length}
-              </Badge>
+              <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>
+                Komentar
+                {syncedComments.length > 0 ? ` (${syncedComments.length})` : ""}
+              </span>
             </button>
           </div>
         )}
@@ -987,7 +1005,7 @@ export function DocumentEngine({
             </button>
           )}
 
-          {/* Floating Right-Margin Comment Indicators (Desktop, aligned to active highlights & orphaned 3-cursor anchors) */}
+          {/* Floating Right-Margin Comment Indicators (whisper-quiet, no heavy borders) */}
           {showCommentRail &&
             marginAnchors.map((anchor) => {
               const isOpen =
@@ -1023,21 +1041,21 @@ export function DocumentEngine({
                       : "Lihat komentar"
                   }
                   className={cn(
-                    "hidden md:inline-flex egimu-press absolute right-0 z-20 h-7 min-w-7 px-1.5 rounded-full border items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors",
+                    "hidden md:inline-flex egimu-press absolute right-0 z-20 h-7 min-w-7 px-1.5 rounded-full items-center justify-center gap-1 text-[11px] font-medium cursor-pointer transition-colors",
                     isOpen
-                      ? "bg-primary text-primary-foreground border-primary shadow-[var(--shadow-xs)]"
+                      ? "bg-secondary text-foreground"
                       : anchor.hasOrphaned
-                        ? "bg-[var(--badge-amber-bg)] text-[var(--badge-amber-fg)] border-[var(--badge-amber-border)] hover:border-[var(--badge-amber-fg)]"
-                        : "bg-background text-muted-foreground border-border shadow-[var(--shadow-xs)] hover:text-foreground hover:border-foreground/25"
+                        ? "text-[var(--badge-amber-fg)] hover:bg-[var(--badge-amber-bg)]"
+                        : "text-subtle-foreground hover:text-foreground hover:bg-secondary/80"
                   )}
                 >
-                  <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.65} />
                   {count > 1 && <span className="tabular-nums">{count}</span>}
                 </button>
               );
             })}
 
-          {/* Floating New Comment Popover (Mentor Review) */}
+          {/* Floating New Comment Popover (Mentor Review — single clean surface) */}
           {isMentorReview && draftQuote && (
             <form
               ref={draftFormRef}
@@ -1047,36 +1065,18 @@ export function DocumentEngine({
                   "--popover-top": `${draftQuote.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-10 md:w-[320px] rounded-[var(--radius)] border border-primary/40 bg-background p-3.5 space-y-2.5 shadow-[var(--shadow-popover)] egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-3 z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[310px] rounded-[var(--radius-lg)] bg-popover p-4 space-y-3 shadow-[var(--shadow-popover)] egimu-popover-enter origin-bottom md:origin-top-right"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-foreground">
-                  Komentar Baru
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraftQuote(null);
-                    setDraftText("");
-                  }}
-                  aria-label="Tutup form komentar"
-                  className="h-6 w-6 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.7} />
-                </button>
-              </div>
-              <p className="text-[12px] italic text-muted-foreground border-l-2 border-primary/40 pl-2 line-clamp-2">
-                &ldquo;{draftQuote.quote}&rdquo;
-              </p>
-              <Textarea
+              <textarea
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
                 rows={2}
                 placeholder="Tulis komentar..."
-                className="bg-background text-[12.5px] min-h-[68px]"
+                aria-label="Tulis komentar"
                 autoFocus
+                className="w-full resize-none bg-transparent text-[13.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none leading-relaxed"
               />
-              <div className="flex items-center justify-end gap-1.5">
+              <div className="flex items-center justify-end gap-1.5 pt-1">
                 <Button
                   type="button"
                   variant="ghost"
@@ -1088,44 +1088,32 @@ export function DocumentEngine({
                 >
                   Batal
                 </Button>
-                <Button type="submit" size="sm">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={!draftText.trim()}
+                  className="rounded-full px-3.5"
+                >
                   Kirim
                 </Button>
               </div>
             </form>
           )}
 
-          {/* Floating Comment Popover (appears on highlight or margin icon click) */}
+          {/* Floating Comment Popover (single clean surface, zero nested boxes) */}
           {showCommentRail && activePopover && popoverThreads.length > 0 && (
             <div
               ref={popoverRef}
               role="dialog"
-              aria-label="Komentar highlight"
+              aria-label="Komentar"
               style={
                 {
                   "--popover-top": `${activePopover.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 max-h-[65vh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-10 md:w-[330px] md:max-h-[420px] rounded-[var(--radius)] border border-border bg-popover p-3 space-y-2.5 shadow-[var(--shadow-popover)] egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-3 z-40 max-h-[65vh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[320px] md:max-h-[420px] rounded-[var(--radius-lg)] bg-popover shadow-[var(--shadow-popover)] divide-y divide-[var(--border-subtle)] egimu-popover-enter origin-bottom md:origin-top-right"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-foreground">
-                  {popoverThreads.length > 1
-                    ? `${popoverThreads.length} Komentar di baris ini`
-                    : "Komentar"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActivePopover(null)}
-                  aria-label="Tutup komentar"
-                  className="h-6 w-6 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.7} />
-                </button>
-              </div>
-              <div className="space-y-2.5">
-                {popoverThreads.map((thread) => renderThreadCard(thread))}
-              </div>
+              {popoverThreads.map((thread) => renderThreadItem(thread))}
             </div>
           )}
 
@@ -1133,7 +1121,7 @@ export function DocumentEngine({
         </div>
       </div>
 
-      {/* Desktop Mid-Right Edge FOB (opens slide-in comments drawer) */}
+      {/* Desktop Mid-Right Edge FOB (whisper-quiet edge handle) */}
       {showCommentRail && !drawerOpen && (
         <button
           type="button"
@@ -1141,18 +1129,18 @@ export function DocumentEngine({
             setActivePopover(null);
             setDrawerOpen(true);
           }}
-          title="Buka semua komentar"
-          aria-label="Buka semua komentar"
-          className="hidden md:flex egimu-press fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1.5 rounded-l-[var(--radius)] border border-r-0 border-border bg-background/95 backdrop-blur-xs pl-2.5 pr-3 py-2.5 shadow-[var(--shadow-popover)] text-foreground hover:bg-secondary cursor-pointer"
+          title="Semua komentar"
+          aria-label="Semua komentar"
+          className="hidden md:flex egimu-press fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1.5 rounded-l-full border-y border-l border-[var(--border-subtle)] bg-background/95 backdrop-blur-xs pl-2.5 pr-3 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary/70 cursor-pointer transition-colors"
         >
-          <MessageSquare className="h-4 w-4 text-primary" strokeWidth={1.75} />
-          <span className="text-[12px] font-semibold tabular-nums">
+          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <span className="text-[12px] font-medium tabular-nums">
             {openCommentCount > 0 ? openCommentCount : syncedComments.length}
           </span>
         </button>
       )}
 
-      {/* Right Slide-In Comments Drawer (Desktop FOB + Mobile Top Button) */}
+      {/* Right Slide-In Comments Drawer (flat hairline-divided threads, zero nested cards) */}
       {showCommentRail && drawerOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end"
@@ -1161,38 +1149,32 @@ export function DocumentEngine({
           aria-label="Daftar komentar dokumen"
         >
           <div
-            className="egimu-backdrop-enter fixed inset-0 bg-foreground/20 backdrop-blur-[1px]"
+            className="egimu-backdrop-enter fixed inset-0 bg-foreground/10"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="egimu-drawer-right-enter relative z-10 flex h-full w-[360px] max-w-[92vw] flex-col bg-background border-l border-border shadow-[var(--shadow-popover)]">
-            <div className="flex h-12 shrink-0 items-center justify-between px-4 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <MessageSquare
-                  className="h-4 w-4 text-primary"
-                  strokeWidth={1.75}
-                />
-                <h2 className="text-[13.5px] font-semibold text-foreground">
-                  Semua Komentar ({syncedComments.length})
-                </h2>
-              </div>
+          <aside className="egimu-drawer-right-enter relative z-10 flex h-full w-[350px] max-w-[92vw] flex-col bg-background border-l border-[var(--border-subtle)] shadow-[var(--shadow-popover)]">
+            <div className="flex h-12 shrink-0 items-center justify-between px-5 border-b border-[var(--border-subtle)]">
+              <h2 className="text-[13.5px] font-semibold text-foreground">
+                Komentar ({syncedComments.length})
+              </h2>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Tutup panel komentar"
-                className="egimu-press h-7 w-7 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+                className="egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer transition-colors"
               >
                 <X className="h-4 w-4" strokeWidth={1.7} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
               {syncedComments.length === 0 ? (
-                <p className="text-[13px] text-subtle-foreground py-4">
+                <p className="text-[13px] text-subtle-foreground px-5 py-6">
                   Belum ada komentar.
                 </p>
               ) : (
                 syncedComments.map((thread) =>
-                  renderThreadCard(thread, { inDrawer: true })
+                  renderThreadItem(thread, { inDrawer: true })
                 )
               )}
             </div>
