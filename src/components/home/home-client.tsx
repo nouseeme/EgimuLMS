@@ -52,14 +52,14 @@ const INITIAL_COMMENTS: DemoComment[] = [
     id: "c1",
     quote: "edge computing for rural clinics",
     author: "Fajar Pratama · Mentor",
-    body: "Tambahkan metrik konkret hasil uji coba (latensi atau jumlah pasien) agar dampak riset langsung terukur.",
+    body: "Tambahkan angka hasil uji coba (misalnya penurunan waktu tunggu atau jumlah pasien) supaya dampaknya langsung kelihatan.",
     resolved: false,
   },
   {
     id: "c2",
     quote: "distributed telemetry systems at ITU",
     author: "Fajar Pratama · Mentor",
-    body: "Hubungkan langsung dengan laboratorium atau dosen pembimbing tujuan agar rencana studi lebih tajam.",
+    body: "Sebutkan nama lab atau dosen yang dituju agar rencana studimu lebih spesifik.",
     resolved: true,
   },
 ];
@@ -81,28 +81,28 @@ const INITIAL_ATTENDANCE: AttendanceRow[] = [
 const LIBRARY_ITEMS = [
   {
     id: "l1",
-    title: "Kerangka Letter of Intent: Riset, Motivasi & Rencana Kontribusi",
+    title: "Panduan Menulis Letter of Intent: Riset, Motivasi & Rencana Studi",
     tag: "Esai & LoI",
     type: "Dokumen",
     replies: 14,
   },
   {
     id: "l2",
-    title: "Rekaman Bedah Proposal Riset & Pemilihan Universitas Tujuan",
+    title: "Rekaman Bedah Proposal Riset & Cara Memilih Universitas",
     tag: "Rekaman",
     type: "Video",
     replies: 8,
   },
   {
     id: "l3",
-    title: "Checklist Kelengkapan Berkas, Transkrip & Surat Rekomendasi",
+    title: "Checklist Berkas Pendaftaran, Transkrip & Surat Rekomendasi",
     tag: "Berkas",
     type: "Checklist",
     replies: 19,
   },
   {
     id: "l4",
-    title: "Simulasi Pertanyaan Wawancara Panel & Teknik Menjawab Terstruktur",
+    title: "Latihan Pertanyaan Wawancara Panel & Contoh Jawaban",
     tag: "Wawancara",
     type: "Dokumen",
     replies: 11,
@@ -118,143 +118,148 @@ const ROLE_DATA: Record<
     summary: string;
     highlights: { title: string; detail: string }[];
     previewTitle: string;
-    previewRows: { label: string; meta: string; tone: "blue" | "green" | "amber" | "purple" | "gray"; status: string }[];
+    previewRows: {
+      label: string;
+      meta: string;
+      tone: "blue" | "green" | "amber" | "purple" | "gray";
+      status: string;
+    }[];
   }
 > = {
   mentee: {
     label: "Mentee",
     badgeTone: "green",
-    headline: "Fokus belajar dan revisi dokumen tanpa berpindah aplikasi.",
+    headline: "Belajar, mengerjakan tugas, dan revisi esai di satu tempat.",
     summary:
-      "Satu ruang kelas yang merangkum jadwal sesi aktif, materi belajar, rekaman video, checklist berkas kolaboratif, hingga editor penulisan dengan umpan balik langsung dari mentor.",
+      "Mentee tidak perlu bolak-balik mencari link kelas, materi, atau catatan revisi di grup chat. Semuanya sudah rapi di halaman kelas masing-masing.",
     highlights: [
       {
-        title: "Drafting dengan Auto-Save & Riwayat Revisi",
-        detail: "Tulis esai atau LoI langsung di kanvas bersih dan lihat setiap sorotan komentar mentor secara kontekstual.",
+        title: "Tulis draf langsung di portal",
+        detail: "Draf esai tersimpan otomatis saat diketik. Catatan dari mentor langsung muncul di kalimat yang dituju.",
       },
       {
-        title: "Checklist Kolaboratif & Diskusi Q&A",
-        detail: "Pantau progres kelengkapan berkas bersama rekan satu cohort dan ajukan pertanyaan langsung di tiap materi.",
+        title: "Checklist berkas & tanya-jawab",
+        detail: "Lihat progres kelengkapan berkas bersama teman sekelas dan tanyakan hal yang belum jelas langsung di bawah materi.",
       },
       {
-        title: "Sinkronisasi Kalender & Notifikasi Instan",
-        detail: "Langganan kalender .ics sekali klik serta pengingat otomatis saat sesi baru atau hasil review diterbitkan.",
+        title: "Jadwal tersambung ke kalender HP",
+        detail: "Langganan jadwal kelas ke Google Calendar atau Apple Calendar dalam satu klik, plus pengingat saat ada tugas atau review baru.",
       },
     ],
     previewTitle: "Dashboard Mentee · YTB Batch 2026",
     previewRows: [
-      { label: "Draft Letter of Intent — Bab 2", meta: "2 komentar mentor menunggu revisi", tone: "amber", status: "REVISION" },
-      { label: "Checklist Berkas Pendaftaran", meta: "6 dari 8 item selesai", tone: "blue", status: "IN PROGRESS" },
-      { label: "Bedah Struktur Riset & CV Akademik", meta: "Sesi aktif · Ruang Grup A", tone: "green", status: "HADIR" },
+      { label: "Draft Letter of Intent — Bab 2", meta: "2 catatan mentor perlu diperbaiki", tone: "amber", status: "REVISION" },
+      { label: "Checklist Berkas Pendaftaran", meta: "6 dari 8 berkas selesai", tone: "blue", status: "PROGRES" },
+      { label: "Bedah Struktur Riset & CV Akademik", meta: "Sesi aktif · Kelas Grup A", tone: "green", status: "HADIR" },
     ],
   },
   mentor: {
     label: "Mentor",
     badgeTone: "blue",
-    headline: "Review tulisan lebih tajam, absensi dan jam mengajar tercatat otomatis.",
+    headline: "Review tulisan lebih cepat, absensi dan jam mengajar langsung terekap.",
     summary:
-      "Dirancang untuk mentor yang mengajar lintas kelas maupun sesi pengganti. Sorot kalimat untuk memberi catatan inline, catat kehadiran dalam satu klik, dan kunci jam mengajar tanpa spreadsheet manual.",
+      "Mentor bisa mengajar di beberapa kelas sekaligus atau menggantikan sesi mentor lain. Semua antrean review dan rekap jam mengajar tercatat otomatis.",
     highlights: [
       {
-        title: "Inline Highlight & Proteksi Komentar",
-        detail: "Sorot frasa spesifik untuk meninggalkan catatan; kutipan asli tetap tersimpan meski teks direvisi mentee.",
+        title: "Komentar langsung pada kalimat",
+        detail: "Blok kalimat di draf mentee untuk memberi catatan. Kutipan aslinya tetap tersimpan meskipun teksnya sudah diedit mentee.",
       },
       {
-        title: "Absensi Optimistik & Kunci Jam Mengajar",
-        detail: "Toggle kehadiran tersimpan otomatis (debounced bulk-save) dan rekap jam mengajar terkunci rapi per sesi.",
+        title: "Absensi cepat & rekap jam otomatis",
+        detail: "Klik status kehadiran mentee saat kelas berjalan, lalu kunci sesi saat selesai untuk merekap jam mengajar.",
       },
       {
-        title: "Profil Ringkas Mentee di Sisi Review",
-        detail: "Akses latar belakang akademik, target jurusan, dan universitas mentee langsung saat meninjau draf.",
+        title: "Profil mentee tampil di samping draf",
+        detail: "Lihat latar belakang pendidikan, jurusan, dan kampus tujuan mentee tanpa perlu membuka tab lain saat mereview.",
       },
     ],
     previewTitle: "Antrean Review & Sesi · Mentor",
     previewRows: [
       { label: "Nadia Kusuma — Letter of Intent", meta: "Target: ITU · Computer Engineering", tone: "blue", status: "SUBMITTED" },
-      { label: "Raka Wijaya — Study Plan", meta: "Revisi ke-2 selesai ditinjau", tone: "green", status: "APPROVED" },
-      { label: "Sesi Grup A · 2 Jam Mengajar", meta: "Absensi lengkap · 12/12 mentee", tone: "gray", status: "LOCKED" },
+      { label: "Raka Wijaya — Study Plan", meta: "Revisi ke-2 sudah disetujui", tone: "green", status: "APPROVED" },
+      { label: "Sesi Grup A · 2 Jam Mengajar", meta: "Absensi lengkap · 12/12 mentee", tone: "gray", status: "SELESAI" },
     ],
   },
   admin: {
     label: "Admin",
     badgeTone: "purple",
-    headline: "Kontrol penuh atas cohort, akses privat, dan transparansi operasional.",
+    headline: "Atur kelas, peserta, dan akses login dengan rapi.",
     summary:
-      "Kelola seluruh kelas, penugasan mentor utama maupun pengganti, whitelist email secara massal, dan gunakan Inspect Mode untuk melihat pengalaman persis seperti yang dilihat mentor atau mentee.",
+      "Undang peserta secara massal, bagi kelas grup maupun privat, atur mentor pengganti, dan cek tampilan akun peserta atau mentor kapan saja.",
     highlights: [
       {
-        title: "First-Admin Bootstrap & Whitelist Massal",
-        detail: "Akun Google pertama di produksi menjadi Admin utama dan langsung mengunci pendaftaran menjadi privat.",
+        title: "Akses privat khusus peserta terdaftar",
+        detail: "Hanya email Google yang didaftarkan Admin yang bisa masuk. Akun pertama yang login otomatis jadi Admin utama.",
       },
       {
-        title: "Admin Inspect Mode",
-        detail: "Tinjau dashboard dan kalender milik mentor atau mentee mana pun secara read-only untuk dukungan cepat.",
+        title: "Mode pantau akun (Inspect Mode)",
+        detail: "Buka dashboard dan jadwal milik mentor atau mentee mana pun untuk membantu mereka saat ada kendala.",
       },
       {
-        title: "Satu Model Kelas untuk Grup & Privat",
-        detail: "Buat kelas kelompok atau mentoring 1-on-1 dengan struktur yang seragam tanpa duplikasi konfigurasi.",
+        title: "Kelas grup dan privat pakai sistem yang sama",
+        detail: "Buat kelas berisi banyak peserta atau kelas 1-on-1 tanpa perlu pengaturan paket yang terpisah.",
       },
     ],
-    previewTitle: "Panel Operasional · Admin",
+    previewTitle: "Panel Admin",
     previewRows: [
-      { label: "Bulk Whitelist Cohort Baru", meta: "42 email diimpor + auto-enroll kelas", tone: "purple", status: "ACTIVE" },
-      { label: "Pengalihan Mentor Pengganti", meta: "Sesi 4 · Grup B dialihkan", tone: "blue", status: "ASSIGNED" },
-      { label: "Inspect Mode · Nadia Kusuma", meta: "Pratinjau dashboard & kalender", tone: "gray", status: "READ-ONLY" },
+      { label: "Undang Peserta Batch Baru", meta: "42 email dimasukkan ke kelas otomatis", tone: "purple", status: "AKTIF" },
+      { label: "Ganti Mentor Sesi 4", meta: "Kelas Grup B dialihkan ke mentor pengganti", tone: "blue", status: "DIATUR" },
+      { label: "Pantau Akun · Nadia Kusuma", meta: "Melihat dashboard & jadwal mentee", tone: "gray", status: "PANTAU" },
     ],
   },
 };
 
 const USE_CASES = [
   {
-    title: "Mentoring Beasiswa & Aplikasi Kampus",
+    title: "Mentoring Beasiswa & Kuliah Luar Negeri",
     description:
-      "Dipakai langsung untuk cohort persiapan YTB & TDV — ideal juga untuk LPDP, Fulbright, Chevening, atau bimbingan pascasarjana berbasis review esai intensif.",
-    tags: ["Review LoI Inline", "Checklist Berkas", "Profil Akademik"],
+      "Dipakai untuk program persiapan YTB dan TDV. Cocok juga untuk bimbingan LPDP, Fulbright, Chevening, atau pendaftaran kampus yang butuh banyak revisi esai.",
+    tags: ["Review LoI", "Checklist Berkas", "Profil Akademik"],
   },
   {
-    title: "Bootcamp & Akademi Berbasis Cohort",
+    title: "Bootcamp & Kelas Intensif",
     description:
-      "Satukan jadwal kelas live, rekaman video unlisted, materi terstruktur, dan tanya-jawab berjenjang tanpa biaya platform LMS yang membengkak.",
-    tags: ["Unified Classroom", "Resource Library", "2-Level Q&A"],
+      "Kumpulkan jadwal kelas live, rekaman video, materi bacaan, dan diskusi kelas di satu portal tanpa biaya langganan LMS per peserta.",
+    tags: ["Jadwal Kelas", "Bank Materi", "Tanya-Jawab"],
   },
   {
-    title: "Fellowship & Kelompok Riset",
+    title: "Program Fellowship & Riset",
     description:
-      "Kelola tinjauan proposal, manuskrip, dan milestone riset bersama antar-fellow dengan riwayat komentar yang tidak hilang saat dokumen disunting.",
-    tags: ["Document Engine", "Orphaned Quote", "Peer Checklist"],
+      "Bantu pembimbing mereview proposal dan naskah penelitian secara bertahap dengan riwayat komentar yang rapi.",
+    tags: ["Review Naskah", "Riwayat Revisi", "Checklist Tugas"],
   },
   {
-    title: "Coaching 1-on-1 & Mentoring Eksekutif",
+    title: "Coaching & Mentoring 1-on-1",
     description:
-      "Model kelas yang sama langsung bekerja untuk sesi privat satu mentee: catat kehadiran, simpan catatan sesi, dan rekap jam mentor secara otomatis.",
-    tags: ["1-on-1 & Grup", "Rekap Jam Mentor", "Akses Whitelist"],
+      "Bisa dipakai langsung untuk kelas privat satu mentor satu mentee, lengkap dengan absensi, catatan sesi, dan rekap jam mengajar.",
+    tags: ["Kelas Privat", "Rekap Jam Mentor", "Akses Khusus"],
   },
 ];
 
 const CUSTOMIZABILITY_PILLARS = [
   {
     icon: Layers,
-    title: "Arsitektur 1 Engine, Multiple Modes",
+    title: "Satu editor untuk semua halaman",
     detail:
-      "Tiga modul inti (<DocumentEngine />, <UnifiedCalendar />, dan sistem notifikasi) dipakai ulang di seluruh portal sehingga perilaku UI konsisten dan mudah diperluas.",
+      "Menulis materi, panduan program, instruksi tugas, sampai mereview esai mentee semuanya memakai editor yang sama. Tampilan konsisten dan gampang dipelajari.",
   },
   {
     icon: Palette,
-    title: "Token Desain Terpusat di CSS Variables",
+    title: "Ganti warna & logo dengan cepat",
     detail:
-      "Seluruh palet warna, status pill, tipografi, radius, dan kurva animasi dikendalikan dari satu berkas globals.css — ganti identitas brand dalam hitungan menit.",
+      "Warna utama, gaya tombol, dan tipografi diatur di satu tempat. Instansi atau komunitas lain bisa mengganti branding tanpa membongkar banyak file.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Kurikulum & Program Tanpa Hardcode",
+    title: "Materi & jadwal bisa diubah kapan saja",
     detail:
-      "Timeline program, panduan berkas, hingga template tugas dikelola sebagai Shared Materials dinamis, sehingga portal dapat langsung dipakai ulang untuk batch atau domain baru.",
+      "Panduan berkas, timeline program, dan template tugas dikelola langsung dari dalam aplikasi. Saat batch baru dibuka, tidak perlu mengubah kode.",
   },
   {
     icon: Code2,
-    title: "Schema Terbuka & Zero-Setup Preview",
+    title: "Bisa dicoba langsung & mudah dikembangkan",
     detail:
-      "Dibangun di atas Next.js App Router, Drizzle ORM, dan PostgreSQL dengan Preview Mode lokal berbasis PGlite untuk uji coba instan semua peran tanpa konfigurasi eksternal.",
+      "Tersedia mode demo lokal untuk mencoba semua akun (Admin, Mentor, Mentee) tanpa setup database. Kodenya rapi untuk tim developer yang ingin menambah fitur.",
   },
 ];
 
@@ -277,7 +282,6 @@ export function HomeClient() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1. Crisp, restrained hero entrance (never from scale(0))
         gsap.from(".hero-stagger", {
           y: 16,
           opacity: 0,
@@ -297,7 +301,6 @@ export function HomeClient() {
           clearProps: "transform,opacity",
         });
 
-        // 2. Scroll-triggered editorial sections (once, non-blocking)
         gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((section) => {
           gsap.from(section, {
             y: 24,
@@ -313,7 +316,6 @@ export function HomeClient() {
           });
         });
 
-        // 3. Staggered reveal for use-case & customizability items
         gsap.utils.toArray<HTMLElement>(".stagger-group").forEach((group) => {
           const items = group.querySelectorAll(".stagger-item");
           if (!items.length) return;
@@ -432,7 +434,7 @@ export function HomeClient() {
       ref={containerRef}
       className="min-h-screen bg-background text-foreground flex flex-col"
     >
-      {/* Minimal Sticky Navigation */}
+      {/* Sticky Navigation */}
       <header className="sticky top-0 z-30 h-14 bg-background/95 backdrop-blur-xs border-b border-[var(--border-subtle)]">
         <div className="max-w-[1120px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 group">
@@ -450,19 +452,19 @@ export function HomeClient() {
               href="#fitur"
               className="hover:text-foreground transition-colors"
             >
-              Fitur Utama
+              Fitur
             </a>
             <a
               href="#peran"
               className="hover:text-foreground transition-colors"
             >
-              Alur Peran
+              Untuk Siapa
             </a>
             <a
               href="#use-case"
               className="hover:text-foreground transition-colors"
             >
-              Use Case
+              Contoh Penggunaan
             </a>
             <a
               href="#kustomisasi"
@@ -489,20 +491,20 @@ export function HomeClient() {
 
       <main className="flex-1">
         {/* ===================================================================
-            SECTION 1: FIRST VIEWPORT — THESIS + LIVE INTERACTIVE WORKSPACE
+            SECTION 1: FIRST VIEWPORT — CLEAR VALUE + INTERACTIVE DEMO
            =================================================================== */}
         <section className="max-w-[1120px] mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left: Thesis & Primary Action */}
+            {/* Left: Clear headline & Primary CTA */}
             <div className="lg:col-span-5 lg:pt-4 space-y-5">
               <h1 className="hero-stagger text-[34px] sm:text-[44px] font-bold tracking-[-0.032em] leading-[1.1] text-foreground text-balance">
-                Satu ruang kerja tenang untuk mentoring berbasis cohort.
+                Portal kelas untuk program mentoring dan beasiswa.
               </h1>
 
               <p className="hero-stagger text-[15.5px] text-muted-foreground leading-[1.65] max-w-[46ch]">
-                Satukan ruang kelas, review dokumen inline layaknya Google Docs,
-                absensi sesi, resource library, dan manajemen akses privat dalam
-                satu portal yang cepat dan mudah dikustomisasi.
+                Kelola jadwal kelas, absensi, materi belajar, dan review esai
+                mentee di satu tempat—tanpa pindah-pindah antara dokumen,
+                spreadsheet, dan grup chat.
               </p>
 
               <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
@@ -523,49 +525,48 @@ export function HomeClient() {
                     "rounded-full px-4 h-10 text-[14px]"
                   )}
                 >
-                  Lihat Kemampuan
+                  Lihat Fitur
                 </a>
               </div>
 
               <div className="hero-stagger pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-subtle-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <Lock className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
-                  Akses Cohort Privat
+                  Login Khusus Peserta
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
-                  Editor & Review Inline
+                  Review Esai Langsung
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
-                  Modular & Open-Schema
+                  <Users className="h-3.5 w-3.5 text-foreground/70" strokeWidth={1.7} />
+                  Kelas Grup & Privat
                 </span>
               </div>
             </div>
 
-            {/* Right: Live Interactive Product Surface */}
+            {/* Right: Interactive Product Preview */}
             <div className="hero-canvas lg:col-span-7">
               <div className="rounded-[var(--radius-lg)] border border-border bg-background shadow-[var(--shadow-popover)] overflow-hidden">
-                {/* Workspace Window Chrome + Mode Tabs */}
+                {/* Window Bar + Tabs */}
                 <div className="px-3.5 py-2.5 border-b border-[var(--border-subtle)] bg-secondary/60 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <BrandMark size="sm" />
                     <span className="text-[12.5px] font-semibold text-foreground truncate">
-                      Cohort Fellowship 2026 — Grup A
+                      Kelas Beasiswa 2026 — Grup A
                     </span>
                   </div>
 
-                  {/* Interactive Demo Mode Switcher */}
                   <div
                     role="tablist"
-                    aria-label="Coba tampilan workspace"
+                    aria-label="Coba tampilan aplikasi"
                     className="inline-flex items-center gap-1 rounded-[var(--radius)] bg-background p-0.5 border border-border"
                   >
                     {(
                       [
-                        { id: "review", label: "Review Dokumen", icon: FileText },
-                        { id: "attendance", label: "Sesi & Absensi", icon: ClipboardCheck },
-                        { id: "library", label: "Library", icon: BookOpen },
+                        { id: "review", label: "Review Esai", icon: FileText },
+                        { id: "attendance", label: "Absensi", icon: ClipboardCheck },
+                        { id: "library", label: "Bank Materi", icon: BookOpen },
                       ] as const
                     ).map((tab) => {
                       const Icon = tab.icon;
@@ -592,7 +593,7 @@ export function HomeClient() {
                   </div>
                 </div>
 
-                {/* Interactive Workspace Content */}
+                {/* Interactive Demo Body */}
                 <div ref={workspaceBodyRef} className="p-4 sm:p-5 min-h-[340px]">
                   {workspaceTab === "review" && (
                     <div className="space-y-4">
@@ -607,7 +608,7 @@ export function HomeClient() {
                             </Badge>
                           </div>
                           <p className="text-[12px] text-subtle-foreground mt-0.5">
-                            Klik sorotan teks atau tombol Selesai untuk mencoba alur review inline.
+                            Coba klik teks yang disorot atau tekan tombol Selesai di sebelah kanan.
                           </p>
                         </div>
                         <span className="text-[11.5px] text-subtle-foreground tabular-nums">
@@ -616,7 +617,6 @@ export function HomeClient() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-                        {/* Document Canvas */}
                         <div className="sm:col-span-7 space-y-3 text-[13.5px] leading-[1.7] text-foreground/90">
                           <p>
                             My undergraduate research focused on{" "}
@@ -656,14 +656,13 @@ export function HomeClient() {
                           </p>
                         </div>
 
-                        {/* Inline Review Rail */}
                         <div className="sm:col-span-5 rounded-[var(--radius)] bg-secondary/60 p-3 space-y-2.5 border border-[var(--border-subtle)]">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11.5px] font-semibold text-foreground truncate">
                               {activeComment.author}
                             </span>
                             <Badge tone={activeComment.resolved ? "green" : "amber"}>
-                              {activeComment.resolved ? "Done" : "Open"}
+                              {activeComment.resolved ? "Selesai" : "Perlu Revisi"}
                             </Badge>
                           </div>
                           <p className="text-[11.5px] italic text-subtle-foreground border-l-2 border-border pl-2 line-clamp-1">
@@ -686,7 +685,7 @@ export function HomeClient() {
                             <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                             {activeComment.resolved
                               ? "Buka Kembali Catatan"
-                              : "Tandai Selesai (Done)"}
+                              : "Tandai Selesai"}
                           </button>
                         </div>
                       </div>
@@ -695,15 +694,14 @@ export function HomeClient() {
 
                   {workspaceTab === "attendance" && (
                     <div className="space-y-3.5">
-                      {/* Active Live Session Bar */}
                       <div className="rounded-[var(--radius)] border border-[var(--badge-blue-border)] bg-[var(--badge-blue-bg)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--badge-blue-fg)]">
                             <Radio className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-                            <span>Sesi 4 · Jam 1 — Bedah Proposal & Esai</span>
+                            <span>Pertemuan 4 · Bedah Proposal & Esai</span>
                           </div>
                           <p className="text-[12px] text-muted-foreground mt-0.5">
-                            Klik status mentee untuk mencoba absensi optimistik.
+                            Klik status di kanan untuk mengganti kehadiran peserta.
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -727,7 +725,6 @@ export function HomeClient() {
                         </div>
                       </div>
 
-                      {/* Roll-call Rows */}
                       <div className="divide-y divide-[var(--border-subtle)] border border-border rounded-[var(--radius)] overflow-hidden">
                         {attendance.map((row) => {
                           const tone =
@@ -770,12 +767,12 @@ export function HomeClient() {
 
                       <div className="flex items-center justify-between text-[12px] text-subtle-foreground pt-0.5 tabular-nums">
                         <span>
-                          Kehadiran: <strong className="text-foreground">{presentCount}/{attendance.length}</strong> mentee
+                          Hadir: <strong className="text-foreground">{presentCount}/{attendance.length}</strong> mentee
                         </span>
                         <span>
                           {sessionLocked
                             ? "Rekap jam mengajar mentor terkunci"
-                            : "Auto-save aktif · perubahan tersimpan otomatis"}
+                            : "Perubahan tersimpan otomatis"}
                         </span>
                       </div>
                     </div>
@@ -791,7 +788,7 @@ export function HomeClient() {
                             value={libraryQuery}
                             onChange={(e) => setLibraryQuery(e.target.value)}
                             placeholder="Cari materi, panduan, atau rekaman..."
-                            aria-label="Cari di demo Resource Library"
+                            aria-label="Cari di contoh Bank Materi"
                             className="w-full h-8 pl-8 pr-3 rounded-[var(--radius)] border border-border bg-background text-[12.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none focus:border-primary"
                           />
                         </div>
@@ -840,7 +837,7 @@ export function HomeClient() {
                           ))
                         ) : (
                           <div className="px-4 py-8 text-center text-[12.5px] text-subtle-foreground">
-                            Tidak ada materi yang cocok dengan kata kunci tersebut.
+                            Tidak ada materi yang cocok.
                           </div>
                         )}
                       </div>
@@ -853,57 +850,56 @@ export function HomeClient() {
         </section>
 
         {/* ===================================================================
-            SECTION 2: CORE CAPABILITIES (ASYMMETRIC EDITORIAL SHOWCASE)
+            SECTION 2: CORE FEATURES (PLAIN LANGUAGE, REAL WORKFLOWS)
            =================================================================== */}
         <section
           id="fitur"
           className="border-t border-border bg-secondary/35 scroll-mt-14"
         >
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-16">
-            <div className="reveal-section max-w-[62ch] space-y-2.5">
+            <div className="reveal-section max-w-[60ch] space-y-2.5">
               <h2 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
-                Dibangun untuk mentoring yang intensif, bukan sekadar portal video pasif.
+                Semua kegiatan kelas mentoring dalam satu aplikasi.
               </h2>
               <p className="text-[15px] text-muted-foreground leading-relaxed">
-                Banyak LMS hanya menaruh video dan kuis pilihan ganda. EgimuLMS
-                dirancang dari kebutuhan nyata program mentoring: penulisan
-                berulang, sesi kelas terstruktur, dan diskusi dua arah.
+                Dirancang khusus untuk kelas yang banyak praktik, revisi tulisan,
+                dan diskusi langsung antara mentor dan peserta.
               </p>
             </div>
 
-            {/* Capability 1: DocumentEngine */}
+            {/* Feature 1: Essay & Document Review */}
             <div className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-3.5">
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-primary">
                   <FileText className="h-4 w-4" strokeWidth={1.8} />
-                  <span>Document Engine & Inline Review</span>
+                  <span>Review Esai & Dokumen</span>
                 </div>
                 <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground leading-snug">
-                  Tulis, sorot kalimat, dan selesaikan revisi di kanvas yang sama.
+                  Tulis draf, beri catatan per kalimat, dan pantau revisi di halaman yang sama.
                 </h3>
                 <p className="text-[14px] text-muted-foreground leading-relaxed">
-                  Mentee menulis draf langsung dengan editor Tiptap yang bersih
-                  (mendukung heading, daftar, dan tabel). Mentor cukup menyorot
-                  kalimat tertentu untuk meninggalkan komentar inline—tanpa perlu
-                  berbagi tautan Google Docs terpisah.
+                  Mentee mengetik esai atau Letter of Intent langsung di dalam
+                  portal. Mentor tinggal memblok kalimat yang perlu diperbaiki
+                  untuk meninggalkan catatan—tanpa perlu kirim-kirim file atau
+                  tautan dokumen terpisah.
                 </p>
                 <ul className="space-y-2 pt-1 text-[13.5px] text-foreground/90">
                   <li className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2} />
                     <span>
-                      Kutipan asli tetap terjaga meski teks disunting atau dihapus (orphaned-quote protection).
+                      Kutipan asli tetap tersimpan meski teksnya sudah diubah atau dihapus mentee.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2} />
                     <span>
-                      Validasi server memastikan hanya mentor yang dapat menandai catatan sebagai selesai.
+                      Hanya mentor yang bisa menandai catatan revisi sebagai selesai.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2} />
                     <span>
-                      Template tugas otomatis tersalin saat mentee mulai mengerjakan draf pertama.
+                      Template tugas otomatis tersalin saat mentee mulai mengerjakan.
                     </span>
                   </li>
                 </ul>
@@ -911,11 +907,9 @@ export function HomeClient() {
 
               <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold text-foreground">
-                      Alur Status Penulisan
-                    </span>
-                  </div>
+                  <span className="text-[13px] font-semibold text-foreground">
+                    Tahap Pengerjaan & Review
+                  </span>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge tone="gray">DRAFT</Badge>
                     <ArrowRight className="h-3 w-3 text-subtle-foreground" />
@@ -929,35 +923,35 @@ export function HomeClient() {
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
                   <div className="rounded-[var(--radius)] bg-secondary/60 p-3.5 space-y-1.5">
                     <p className="font-semibold text-foreground">
-                      Mode Penulisan & Pembacaan
+                      Tampilan Bersih & Fokus
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
-                      Satu mesin editor yang sama menggerakkan penulisan materi,
-                      panduan penggunaan, instruksi tugas, dan ruang review LoI.
+                      Mendukung judul, daftar poin, dan tabel sehingga nyaman dipakai
+                      untuk menulis esai panjang maupun membaca materi.
                     </p>
                   </div>
                   <div className="rounded-[var(--radius)] bg-secondary/60 p-3.5 space-y-1.5">
                     <p className="font-semibold text-foreground">
-                      Profil Mentee Kontekstual
+                      Profil Mentee di Samping Draf
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
-                      Kartu ringkasan latar belakang akademik dan target studi
-                      muncul di samping editor agar feedback mentor selalu relevan.
+                      Data jurusan, latar belakang, dan kampus tujuan mentee
+                      langsung terlihat saat mentor memberi masukan.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Capability 2: Unified Classrooms & Session Operations */}
+            {/* Feature 2: Classes & Attendance */}
             <div className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 order-2 lg:order-1 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
                   <span className="text-[13px] font-semibold text-foreground">
-                    Struktur Ruang Kelas (5 Tab Terfokus)
+                    Isi Setiap Ruang Kelas
                   </span>
                   <span className="text-[12px] text-subtle-foreground">
-                    Seragam untuk Grup & 1-on-1
+                    Bisa untuk Grup maupun Privat
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
@@ -988,53 +982,51 @@ export function HomeClient() {
                   })}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12.5px] text-muted-foreground">
-                  <span>• Pengalihan mentor pengganti per sesi</span>
-                  <span>• Langganan kalender personal .ics</span>
-                  <span>• Web Push non-blocking</span>
+                  <span>• Atur mentor pengganti per sesi</span>
+                  <span>• Sinkron ke kalender HP (.ics)</span>
+                  <span>• Notifikasi otomatis ke peserta</span>
                 </div>
               </div>
 
               <div className="lg:col-span-5 order-1 lg:order-2 space-y-3.5">
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-primary">
                   <Calendar className="h-4 w-4" strokeWidth={1.8} />
-                  <span>Operasional Kelas & Sesi</span>
+                  <span>Kelas, Jadwal & Absensi</span>
                 </div>
                 <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground leading-snug">
-                  Satu model kelas untuk grup besar maupun mentoring privat.
+                  Satu format kelas untuk bimbingan grup maupun privat 1-on-1.
                 </h3>
                 <p className="text-[14px] text-muted-foreground leading-relaxed">
-                  Tidak ada logika paket terpisah yang rumit. Setiap sesi
-                  terpecah ke blok jam mengajar lengkap dengan tautan meeting,
-                  absensi optimistik yang tersimpan otomatis, dan penguncian jam
-                  mengajar untuk kebutuhan rekap mentor.
+                  Setiap pertemuan sudah memuat tautan meeting, daftar hadir yang
+                  tersimpan otomatis, dan penguncian sesi agar jam mengajar
+                  mentor terekap rapi tanpa perlu rekap manual di spreadsheet.
                 </p>
               </div>
             </div>
 
-            {/* Capability 3: Shared Resource Library & Collaborative Checklists */}
+            {/* Feature 3: Shared Materials & Checklists */}
             <div className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-3.5">
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-primary">
                   <BookOpen className="h-4 w-4" strokeWidth={1.8} />
-                  <span>Resource Library & Diskusi Q&A</span>
+                  <span>Bank Materi & Diskusi</span>
                 </div>
                 <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-foreground leading-snug">
-                  Satu sumber kebenaran untuk materi, rekaman, dan tanya-jawab.
+                  Edit materi sekali, langsung terbarui di semua kelas.
                 </h3>
                 <p className="text-[14px] text-muted-foreground leading-relaxed">
-                  Perbarui satu materi di Resource Library dan perubahan langsung
-                  tersinkron ke semua kelas yang menautkannya. Dilengkapi filter,
-                  pengelompokan, dan pengurutan ala Notion serta thread Q&A
-                  2-level dengan <code className="text-[12.5px] bg-background px-1 py-0.5 rounded-[var(--radius-sm)] border border-border">@mention</code> dan badge Mentor.
+                  Simpan panduan, rekaman video, dan modul di Bank Materi lalu
+                  tautkan ke kelas mana saja. Peserta bisa menyaring berdasarkan
+                  topik dan langsung berdiskusi dengan mentor di kolom tanya-jawab.
                 </p>
               </div>
 
               <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-border bg-background p-5 sm:p-6 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-foreground">
-                    Checklist Kolaboratif & Indikator Progres Kelas
+                    Checklist Berkas Bersama
                   </span>
-                  <Badge tone="green">Sosial · Transparan</Badge>
+                  <Badge tone="green">Progres Terlihat</Badge>
                 </div>
                 <div className="space-y-2">
                   {[
@@ -1078,22 +1070,21 @@ export function HomeClient() {
         </section>
 
         {/* ===================================================================
-            SECTION 3: ROLE WORKFLOWS (INTERACTIVE PERSPECTIVE SWITCHER)
+            SECTION 3: ROLES (MENTEE / MENTOR / ADMIN)
            =================================================================== */}
         <section id="peran" className="border-t border-border bg-background scroll-mt-14">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-8">
             <div className="reveal-section flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="max-w-[56ch] space-y-2">
+              <div className="max-w-[54ch] space-y-2">
                 <h2 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
-                  Pengalaman yang tepat untuk setiap peran.
+                  Tampilan khusus untuk Mentee, Mentor, dan Admin.
                 </h2>
                 <p className="text-[15px] text-muted-foreground leading-relaxed">
-                  Pilih peran di bawah untuk melihat bagaimana Mentee, Mentor,
-                  dan Admin bekerja di atas sistem data yang sama.
+                  Pilih peran di bawah untuk melihat apa saja yang bisa dilakukan
+                  masing-masing pengguna.
                 </p>
               </div>
 
-              {/* Segmented Role Switcher */}
               <div
                 role="tablist"
                 aria-label="Pilih peran pengguna"
@@ -1130,7 +1121,6 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Active Role Panel */}
             <div
               ref={rolePanelRef}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start rounded-[var(--radius-lg)] border border-border bg-secondary/30 p-5 sm:p-8"
@@ -1204,16 +1194,15 @@ export function HomeClient() {
           className="border-t border-border bg-secondary/35 scroll-mt-14"
         >
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-16">
-            {/* Use Cases */}
             <div className="space-y-8">
               <div className="reveal-section max-w-[60ch] space-y-2">
                 <h2 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
-                  Lahir dari program beasiswa, siap untuk berbagai model cohort.
+                  Cocok untuk berbagai program pendampingan.
                 </h2>
                 <p className="text-[15px] text-muted-foreground leading-relaxed">
-                  Karena materi, timeline, dan template tugas tidak di-hardcode,
-                  EgimuLMS dapat langsung dipakai untuk berbagai jenis program
-                  pendampingan dan pembelajaran privat.
+                  Materi, jadwal, dan daftar tugas bisa diatur bebas dari dalam
+                  aplikasi, sehingga EgimuLMS mudah dipakai ulang untuk program
+                  lain di luar beasiswa.
                 </p>
               </div>
 
@@ -1243,19 +1232,17 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Customizability & Open Architecture */}
             <div
               id="kustomisasi"
               className="pt-8 border-t border-border space-y-8 scroll-mt-20"
             >
               <div className="reveal-section max-w-[60ch] space-y-2">
                 <h2 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
-                  Mudah disesuaikan dengan alur dan identitas program Anda.
+                  Mudah disesuaikan untuk organisasi Anda.
                 </h2>
                 <p className="text-[15px] text-muted-foreground leading-relaxed">
-                  Dirancang dengan modularitas tinggi agar tim teknis maupun
-                  koordinator program dapat melakukan rebranding, penyesuaian
-                  kurikulum, atau self-hosting dengan cepat.
+                  Dari ganti warna dan logo sampai menambah alur baru, semuanya
+                  dibuat sederhana agar gampang dikelola.
                 </p>
               </div>
 
@@ -1292,14 +1279,14 @@ export function HomeClient() {
         <section className="border-t border-border bg-background">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-20">
             <div className="reveal-section rounded-[var(--radius-lg)] border border-border bg-secondary/45 px-6 py-10 sm:px-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-[56ch]">
+              <div className="space-y-2 max-w-[54ch]">
                 <h2 className="text-[22px] sm:text-[26px] font-bold tracking-[-0.025em] text-foreground leading-snug">
-                  Siap masuk ke ruang mentoring cohort Anda?
+                  Mulai gunakan EgimuLMS.
                 </h2>
                 <p className="text-[14.5px] text-muted-foreground leading-relaxed">
-                  Masuk menggunakan akun Google yang telah diundang oleh Admin,
-                  atau jalankan Preview Mode secara lokal untuk mencoba seluruh
-                  peran dalam satu menit.
+                  Masuk dengan akun Google yang sudah didaftarkan oleh Admin
+                  kelas, atau hubungi kami jika ingin memakai EgimuLMS untuk
+                  program Anda.
                 </p>
               </div>
 
@@ -1321,7 +1308,7 @@ export function HomeClient() {
                     "rounded-full px-4 h-10 text-[14px]"
                   )}
                 >
-                  Hubungi Tim Egimu
+                  Hubungi Kami
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                 </a>
               </div>
@@ -1336,7 +1323,15 @@ export function HomeClient() {
           <div className="flex items-center gap-2">
             <BrandMark size="sm" />
             <span>
-              © {new Date().getFullYear()} EgimuLMS · Cohort & Mentoring Portal
+              © {new Date().getFullYear()} EgimuLMS · Created by{" "}
+              <a
+                href="https://github.com/nouseeme"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+              >
+                Noufal Rizka
+              </a>
             </span>
           </div>
           <div className="flex items-center gap-5">
