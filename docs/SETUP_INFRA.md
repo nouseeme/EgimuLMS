@@ -61,7 +61,10 @@ npx web-push generate-vapid-keys
 
 ## 4. Deploy to Vercel & Connect `lms.egimu.com`
 
-1. Push the repository to GitHub and import it at [vercel.com/new](https://vercel.com/new) (Next.js preset is detected automatically).
+> [!TIP]
+> Running **both** a Production instance and a standalone Live Preview (`PREVIEW_MODE="true"`) deployment—or deploying across separate GitHub and Vercel accounts via GitHub Actions—is documented in [Dual Deployment Guide](./DEPLOYMENT.md).
+
+1. Push the repository to GitHub and import it at [vercel.com/new](https://vercel.com/new) (Next.js preset is detected automatically), or configure GitHub Actions + Vercel CLI as described in [DEPLOYMENT.md](./DEPLOYMENT.md).
 2. Configure the following **Environment Variables** in Vercel:
 
 | Variable | Example Value | Description |

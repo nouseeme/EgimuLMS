@@ -82,7 +82,7 @@ Visit [http://localhost:3000](http://localhost:3000) or jump straight into [http
 
 ## Documentation
 
-[PRD](./docs/PRD.md) · [Architecture & Implementation Plan](./docs/IMPLEMENTATION_PLAN.md) · [Design System](./docs/DESIGN.md) · [Infrastructure Guide](./docs/SETUP_INFRA.md)
+[PRD](./docs/PRD.md) · [Architecture & Implementation Plan](./docs/IMPLEMENTATION_PLAN.md) · [Design System](./docs/DESIGN.md) · [Infrastructure Guide](./docs/SETUP_INFRA.md) · [Dual Deployment Guide](./docs/DEPLOYMENT.md)
 
 ---
 

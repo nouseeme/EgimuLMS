@@ -27,6 +27,24 @@ let cachedAuth: ReturnType<typeof createBetterAuth> | null = null;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function createBetterAuth(db: any) {
+  const preview = isPreviewMode();
+  const secret = process.env.BETTER_AUTH_SECRET?.trim();
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+  if (!preview) {
+    if (!secret) {
+      throw new Error(
+        "BETTER_AUTH_SECRET is required when PREVIEW_MODE is disabled."
+      );
+    }
+    if (!googleClientId || !googleClientSecret) {
+      throw new Error(
+        "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are required when PREVIEW_MODE is disabled."
+      );
+    }
+  }
+
   const baseURL = process.env.BETTER_AUTH_URL || getAppUrl();
   const trustedOrigins = Array.from(
     new Set([
@@ -40,9 +58,7 @@ function createBetterAuth(db: any) {
   return betterAuth({
     baseURL,
     trustedOrigins,
-    secret:
-      process.env.BETTER_AUTH_SECRET ||
-      "egimu-dev-fallback-secret-change-in-production",
+    secret: secret || crypto.randomBytes(32).toString("base64"),
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {
@@ -54,9 +70,8 @@ function createBetterAuth(db: any) {
     }),
     socialProviders: {
       google: {
-        clientId: process.env.GOOGLE_CLIENT_ID || "placeholder-google-client-id",
-        clientSecret:
-          process.env.GOOGLE_CLIENT_SECRET || "placeholder-google-secret",
+        clientId: googleClientId || "",
+        clientSecret: googleClientSecret || "",
       },
     },
     user: {
