@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb, notifications } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { isPreviewMode } from "@/lib/env";
+import { isLocalDevAuthBypass, isPreviewMode } from "@/lib/env";
 import { AppShell } from "@/components/layout/app-shell";
 
 export default async function AuthenticatedAppLayout({
@@ -27,6 +27,7 @@ export default async function AuthenticatedAppLayout({
     <AppShell
       user={user}
       previewMode={isPreviewMode()}
+      localDevBypass={isLocalDevAuthBypass()}
       notifications={userNotifs.map((n) => ({
         id: n.id,
         title: n.title,

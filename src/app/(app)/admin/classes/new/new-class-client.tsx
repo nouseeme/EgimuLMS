@@ -22,11 +22,17 @@ export function NewClassClient({
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [program, setProgram] = useState<ProgramType>("YTB");
   const [description, setDescription] = useState("");
   const [mentorIds, setMentorIds] = useState<string[]>([]);
   const [menteeIds, setMenteeIds] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
+
+  const nameError =
+    nameTouched && name.trim().length < 3
+      ? "Nama kelas minimal 3 karakter."
+      : undefined;
 
   function toggle(list: string[], setList: (v: string[]) => void, id: string) {
     setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -34,6 +40,11 @@ export function NewClassClient({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setNameTouched(true);
+    if (name.trim().length < 3) {
+      toast.error("Nama kelas minimal 3 karakter.");
+      return;
+    }
     startTransition(async () => {
       const res = await createClassAction({
         name,
@@ -72,10 +83,20 @@ export function NewClassClient({
             </span>
             <Input
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameTouched(true);
+              }}
               placeholder="Contoh: YTB Batch 2026 — Grup C"
+              aria-invalid={Boolean(nameError)}
+              className={nameError ? "border-destructive" : undefined}
               required
             />
+            {nameError && (
+              <span className="block text-[11.5px] text-destructive">
+                {nameError}
+              </span>
+            )}
           </label>
           <label className="block space-y-1.5">
             <span className="block text-[12.5px] font-medium text-foreground">

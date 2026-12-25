@@ -3,7 +3,7 @@
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { comments, getDb, notifications } from "@/db";
+import { assignments, comments, getDb, materials, notifications } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { schedulePushNotification } from "@/lib/push";
 
@@ -27,16 +27,24 @@ export async function postCommentAction(input: {
 
   // Strictly enforce max 2 levels: if parentId points to a reply, snap to its root parentId
   let resolvedParentId: string | null = input.parentId ?? null;
+  let parentAuthorId: string | null = null;
   if (resolvedParentId) {
     const [parentRow] = await db
       .select()
       .from(comments)
       .where(eq(comments.id, resolvedParentId))
       .limit(1);
-    if (parentRow?.parentId) {
-      resolvedParentId = parentRow.parentId;
+    if (parentRow) {
+      parentAuthorId = parentRow.userId;
+      if (parentRow.parentId) {
+        resolvedParentId = parentRow.parentId;
+      }
     }
   }
+
+  const uniqueMentionIds = Array.from(
+    new Set((input.mentionedUserIds ?? []).filter((id) => id && id !== user.id))
+  );
 
   await db.insert(comments).values({
     id: `cmt-${crypto.randomUUID().slice(0, 8)}`,
@@ -44,14 +52,12 @@ export async function postCommentAction(input: {
     materialId: input.materialId ?? null,
     assignmentId: input.assignmentId ?? null,
     parentId: resolvedParentId,
-    mentionedUserIds: input.mentionedUserIds ?? [],
+    mentionedUserIds: uniqueMentionIds,
     content: clean,
   });
 
-  const notifyTargetIds = (input.mentionedUserIds ?? []).filter(
-    (id) => id !== user.id
-  );
-  for (const targetUserId of notifyTargetIds) {
+  // 1. Notify explicitly mentioned users
+  for (const targetUserId of uniqueMentionIds) {
     await db.insert(notifications).values({
       id: `notif-${crypto.randomUUID().slice(0, 8)}`,
       userId: targetUserId,
@@ -61,10 +67,70 @@ export async function postCommentAction(input: {
     });
   }
 
-  if (notifyTargetIds.length > 0) {
+  if (uniqueMentionIds.length > 0) {
     schedulePushNotification({
-      userIds: notifyTargetIds,
+      userIds: uniqueMentionIds,
       title: `${user.name} menyebut kamu di diskusi`,
+      body: clean.slice(0, 110),
+      url: input.revalidateTarget,
+    });
+  }
+
+  // 2. Notify content author (and parent comment author on reply), excluding self & already-mentioned
+  const alreadyNotified = new Set<string>([user.id, ...uniqueMentionIds]);
+  let contentAuthorId: string | null = null;
+  let contentTitle = "diskusi";
+
+  if (input.materialId) {
+    const [mat] = await db
+      .select({ authorId: materials.authorId, title: materials.title })
+      .from(materials)
+      .where(eq(materials.id, input.materialId))
+      .limit(1);
+    if (mat) {
+      contentAuthorId = mat.authorId;
+      contentTitle = mat.title;
+    }
+  } else if (input.assignmentId) {
+    const [asg] = await db
+      .select({ authorId: assignments.authorId, title: assignments.title })
+      .from(assignments)
+      .where(eq(assignments.id, input.assignmentId))
+      .limit(1);
+    if (asg) {
+      contentAuthorId = asg.authorId;
+      contentTitle = asg.title;
+    }
+  }
+
+  const authorNotifyIds: string[] = [];
+  if (parentAuthorId && !alreadyNotified.has(parentAuthorId)) {
+    alreadyNotified.add(parentAuthorId);
+    authorNotifyIds.push(parentAuthorId);
+  }
+  if (contentAuthorId && !alreadyNotified.has(contentAuthorId)) {
+    alreadyNotified.add(contentAuthorId);
+    authorNotifyIds.push(contentAuthorId);
+  }
+
+  if (authorNotifyIds.length > 0) {
+    const title = resolvedParentId
+      ? `${user.name} membalas di "${contentTitle}"`
+      : `${user.name} berkomentar di "${contentTitle}"`;
+
+    for (const targetUserId of authorNotifyIds) {
+      await db.insert(notifications).values({
+        id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+        userId: targetUserId,
+        title,
+        message: clean.slice(0, 110),
+        targetUrl: input.revalidateTarget,
+      });
+    }
+
+    schedulePushNotification({
+      userIds: authorNotifyIds,
+      title,
       body: clean.slice(0, 110),
       url: input.revalidateTarget,
     });

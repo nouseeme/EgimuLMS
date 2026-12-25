@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { JSONContent } from "@tiptap/react";
 import {
   assignments,
@@ -54,13 +54,24 @@ export default async function AssignmentDetailPage({
   const db = await getDb();
 
   const [[cls], [asg], allUsers] = await Promise.all([
-    db.select().from(classes).where(eq(classes.id, classId)).limit(1),
+    db
+      .select({ id: classes.id })
+      .from(classes)
+      .where(eq(classes.id, classId))
+      .limit(1),
     db
       .select()
       .from(assignments)
       .where(eq(assignments.id, assignmentId))
       .limit(1),
-    db.select().from(users),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        image: users.image,
+        role: users.role,
+      })
+      .from(users),
   ]);
 
   if (!cls || !asg) notFound();
@@ -70,29 +81,69 @@ export default async function AssignmentDetailPage({
   const instructionContent = parseInstructionContent(asg.description);
 
   if (asg.type === "WRITING") {
-    const [members, asgSubmissions] = await Promise.all([
-      db.select().from(classMembers).where(eq(classMembers.classId, classId)),
+    let classMentees: { id: string; name: string }[] = [];
+    const subStatusByMentee = new Map<string, (typeof submissions.$inferSelect)["status"]>();
+    let targetMenteeId = user.id;
+
+    if (isStaff) {
+      const [members, asgSubMeta] = await Promise.all([
+        db
+          .select({
+            userId: classMembers.userId,
+            roleInClass: classMembers.roleInClass,
+          })
+          .from(classMembers)
+          .where(eq(classMembers.classId, classId)),
+        db
+          .select({
+            menteeId: submissions.menteeId,
+            status: submissions.status,
+          })
+          .from(submissions)
+          .where(eq(submissions.assignmentId, assignmentId)),
+      ]);
+
+      classMentees = members
+        .filter((m) => m.roleInClass === "MENTEE")
+        .map((m) => userMap.get(m.userId))
+        .filter((u): u is NonNullable<typeof u> => Boolean(u))
+        .map((u) => ({ id: u.id, name: u.name }));
+
+      for (const s of asgSubMeta) {
+        subStatusByMentee.set(s.menteeId, s.status);
+      }
+
+      targetMenteeId =
+        requestedMenteeId ||
+        asgSubMeta[0]?.menteeId ||
+        classMentees[0]?.id ||
+        user.id;
+    }
+
+    const [[targetSub], menteeProfRow] = await Promise.all([
       db
-        .select()
+        .select({
+          status: submissions.status,
+          content: submissions.content,
+          inlineComments: submissions.inlineComments,
+        })
         .from(submissions)
-        .where(eq(submissions.assignmentId, assignmentId)),
+        .where(
+          and(
+            eq(submissions.assignmentId, assignmentId),
+            eq(submissions.menteeId, targetMenteeId)
+          )
+        )
+        .limit(1),
+      isStaff
+        ? db
+            .select()
+            .from(menteeProfiles)
+            .where(eq(menteeProfiles.userId, targetMenteeId))
+            .limit(1)
+        : Promise.resolve([]),
     ]);
 
-    const classMentees = members
-      .filter((m) => m.roleInClass === "MENTEE")
-      .map((m) => userMap.get(m.userId))
-      .filter((u): u is NonNullable<typeof u> => Boolean(u));
-
-    const subByMentee = new Map(asgSubmissions.map((s) => [s.menteeId, s]));
-
-    const targetMenteeId = isStaff
-      ? requestedMenteeId ||
-        asgSubmissions[0]?.menteeId ||
-        classMentees[0]?.id ||
-        user.id
-      : user.id;
-
-    const targetSub = subByMentee.get(targetMenteeId);
     const initialContent = targetSub
       ? toTiptapContent(targetSub.content)
       : toTiptapContent(asg.templateContent);
@@ -102,11 +153,7 @@ export default async function AssignmentDetailPage({
 
     let menteeSnapshot = null;
     if (isStaff) {
-      const [prof] = await db
-        .select()
-        .from(menteeProfiles)
-        .where(eq(menteeProfiles.userId, targetMenteeId))
-        .limit(1);
+      const [prof] = menteeProfRow;
       const targetUser = userMap.get(targetMenteeId);
       if (prof && targetUser) {
         menteeSnapshot = {
@@ -142,7 +189,7 @@ export default async function AssignmentDetailPage({
           menteeOptions={classMentees.map((m) => ({
             id: m.id,
             name: m.name,
-            status: subByMentee.get(m.id)?.status ?? null,
+            status: subStatusByMentee.get(m.id) ?? null,
           }))}
           menteeSnapshot={menteeSnapshot}
           instructionContent={instructionContent}
@@ -155,7 +202,7 @@ export default async function AssignmentDetailPage({
   }
 
   // CHECKLIST Assignment
-  const [items, asgComments] = await Promise.all([
+  const [items, asgComments, checklistMembers] = await Promise.all([
     db
       .select()
       .from(checklistItems)
@@ -166,7 +213,21 @@ export default async function AssignmentDetailPage({
       .from(comments)
       .where(eq(comments.assignmentId, assignmentId))
       .orderBy(asc(comments.createdAt)),
+    db.select().from(classMembers).where(eq(classMembers.classId, classId)),
   ]);
+
+  const mentionUserIds = Array.from(
+    new Set([...checklistMembers.map((m) => m.userId), asg.authorId])
+  );
+  const mentionableUsers = mentionUserIds
+    .map((id) => userMap.get(id))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u))
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      image: u.image,
+      role: u.role,
+    }));
 
   const itemIds = items.map((i) => i.id);
   const completions =
@@ -230,6 +291,7 @@ export default async function AssignmentDetailPage({
 
       <CommentThread
         comments={commentDTOs}
+        mentionableUsers={mentionableUsers}
         currentUserId={user.id}
         currentUserRole={user.role}
         assignmentId={asg.id}

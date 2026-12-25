@@ -123,11 +123,14 @@ export function ClassTabsClient({
     "sessions" | "materials" | "videos" | "assignments" | "mentees"
   >("sessions");
 
-  const defaultExpandedSession =
-    sessions.find((s) => s.status === "UPCOMING")?.id ?? sessions[0]?.id ?? "";
+  const activeSessions = sessions.filter((s) => s.status !== "COMPLETED");
+  const completedSessions = sessions.filter((s) => s.status === "COMPLETED");
 
+  const defaultExpandedSession = activeSessions[0]?.id ?? "";
+
+  const [showCompleted, setShowCompleted] = useState(false);
   const [openSessions, setOpenSessions] = useState<Record<string, boolean>>({
-    [defaultExpandedSession]: true,
+    ...(defaultExpandedSession ? { [defaultExpandedSession]: true } : {}),
   });
   const [openSlots, setOpenSlots] = useState<Record<string, boolean>>(() => {
     const firstSes = sessions.find((s) => s.id === defaultExpandedSession);
@@ -229,6 +232,280 @@ export function ClassTabsClient({
     });
   }
 
+  function renderSessionCard(ses: ClassSessionDTO) {
+    const isOpen = Boolean(openSessions[ses.id]);
+    const firstSlot = ses.slots[0];
+
+    return (
+      <div
+        key={ses.id}
+        className="rounded-[var(--radius)] border border-border bg-background overflow-hidden"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-secondary/35">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            onClick={() =>
+              setOpenSessions((p) => ({ ...p, [ses.id]: !p[ses.id] }))
+            }
+            className="egimu-press flex items-start gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
+          >
+            <span className="mt-0.5 text-muted-foreground shrink-0">
+              <ChevronRight
+                className={cn(
+                  "h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)]",
+                  isOpen && "rotate-90"
+                )}
+                strokeWidth={1.6}
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[14.5px] font-semibold text-foreground">
+                  {ses.title}
+                </span>
+                <Badge tone={ses.status === "COMPLETED" ? "green" : "blue"}>
+                  {ses.status === "COMPLETED" ? (
+                    <>
+                      <Lock className="h-3 w-3" strokeWidth={1.6} />
+                      Selesai
+                    </>
+                  ) : (
+                    "Mendatang"
+                  )}
+                </Badge>
+              </div>
+              <p className="text-[12px] text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
+                {firstSlot && (
+                  <LocalTime utcIso={firstSlot.startTimeUtc} mode="date" />
+                )}
+                <span>·</span>
+                <span>{ses.mentorName}</span>
+                <span>·</span>
+                <span>{ses.totalHours} Jam</span>
+              </p>
+            </div>
+          </button>
+
+          {isStaff && ses.status === "UPCOMING" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isPending}
+              onClick={() => handleCompleteSession(ses.id)}
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={1.7} />
+              Selesaikan Sesi
+            </Button>
+          )}
+        </div>
+
+        {isOpen && (
+          <div className="divide-y divide-border border-t border-border">
+            {ses.slots.map((slot) => {
+              const slotOpen = Boolean(openSlots[slot.id]);
+              const slotAtt = localAttendance[slot.id] ?? {};
+              const presentCount = Object.values(slotAtt).filter(
+                (st) => st === "PRESENT"
+              ).length;
+              const myStatus = slotAtt[currentUserId];
+              const saveState = slotSaveState[slot.id] ?? "idle";
+
+              return (
+                <div key={slot.id} className="bg-background">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3.5 sm:px-4 py-2.5 sm:pl-9 hover:bg-secondary/25 transition-colors">
+                    <button
+                      type="button"
+                      aria-expanded={slotOpen}
+                      onClick={() =>
+                        setOpenSlots((p) => ({
+                          ...p,
+                          [slot.id]: !p[slot.id],
+                        }))
+                      }
+                      className="egimu-press flex flex-wrap items-center gap-x-2 gap-y-1 text-left min-w-0 flex-1 cursor-pointer"
+                    >
+                      <span className="text-subtle-foreground shrink-0">
+                        <ChevronRight
+                          className={cn(
+                            "h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)]",
+                            slotOpen && "rotate-90"
+                          )}
+                          strokeWidth={1.6}
+                        />
+                      </span>
+                      <span className="text-[13px] font-medium text-foreground whitespace-nowrap">
+                        Jam {slot.hourIndex}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground whitespace-nowrap">
+                        <Clock className="h-3 w-3 shrink-0" strokeWidth={1.6} />
+                        <LocalTime
+                          utcIso={slot.startTimeUtc}
+                          endUtcIso={slot.endTimeUtc}
+                          mode="range"
+                        />
+                      </span>
+                      {isStaff ? (
+                        <span className="text-[11.5px] text-subtle-foreground whitespace-nowrap">
+                          · {presentCount}/{mentees.length} hadir
+                        </span>
+                      ) : (
+                        myStatus && (
+                          <Badge
+                            tone={
+                              ATTENDANCE_OPTIONS.find(
+                                (o) => o.value === myStatus
+                              )?.tone ?? "gray"
+                            }
+                          >
+                            {ATTENDANCE_OPTIONS.find(
+                              (o) => o.value === myStatus
+                            )?.label ?? myStatus}
+                          </Badge>
+                        )
+                      )}
+                    </button>
+
+                    {slot.meetLink && ses.status === "UPCOMING" && (
+                      <a
+                        href={slot.meetLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cn(
+                          buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          }),
+                          "self-start sm:self-auto shrink-0 ml-5 sm:ml-0"
+                        )}
+                      >
+                        Gabung Google Meet · Jam {slot.hourIndex}
+                        <ExternalLink className="h-3 w-3" strokeWidth={1.6} />
+                      </a>
+                    )}
+                  </div>
+
+                  {slotOpen && (
+                    <div className="border-t border-[var(--border-subtle)] bg-secondary/20 px-3.5 sm:px-4 py-3 sm:pl-14 space-y-2.5">
+                      {isStaff ? (
+                        <>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <p className="text-[11.5px] font-medium text-subtle-foreground uppercase tracking-[0.04em]">
+                                Absensi Jam {slot.hourIndex}
+                              </p>
+                              {saveState === "saving" && (
+                                <span className="text-[11px] text-subtle-foreground">
+                                  Menyimpan...
+                                </span>
+                              )}
+                              {saveState === "saved" && (
+                                <span className="text-[11px] text-[var(--badge-green-fg)]">
+                                  ✓ Tersimpan
+                                </span>
+                              )}
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                handleInstantMarkAllPresent(slot.id)
+                              }
+                            >
+                              <CheckCheck
+                                className="h-3.5 w-3.5"
+                                strokeWidth={1.6}
+                              />
+                              Tandai Semua Hadir
+                            </Button>
+                          </div>
+
+                          {mentees.length === 0 ? (
+                            <p className="text-[12.5px] text-muted-foreground">
+                              Belum ada mentee.
+                            </p>
+                          ) : (
+                            <div className="divide-y divide-[var(--border-subtle)]">
+                              {mentees.map((mentee) => {
+                                const current = slotAtt[mentee.id];
+                                return (
+                                  <div
+                                    key={mentee.id}
+                                    className="py-2 flex flex-wrap items-center justify-between gap-2"
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <Avatar
+                                        name={mentee.name}
+                                        image={mentee.image}
+                                        size="xs"
+                                      />
+                                      <span className="text-[13px] text-foreground truncate">
+                                        {mentee.name}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      {ATTENDANCE_OPTIONS.map((opt) => {
+                                        const selected = current === opt.value;
+                                        return (
+                                          <button
+                                            key={opt.value}
+                                            type="button"
+                                            onClick={() =>
+                                              handleInstantToggleAttendance(
+                                                slot.id,
+                                                mentee.id,
+                                                opt.value
+                                              )
+                                            }
+                                            className={cn(
+                                              "egimu-press rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11.5px] font-medium cursor-pointer transition-colors",
+                                              selected
+                                                ? opt.tone === "green"
+                                                  ? "bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border-[var(--badge-green-border)]"
+                                                  : opt.tone === "amber"
+                                                    ? "bg-[var(--badge-amber-bg)] text-[var(--badge-amber-fg)] border-[var(--badge-amber-border)]"
+                                                    : opt.tone === "blue"
+                                                      ? "bg-[var(--badge-blue-bg)] text-[var(--badge-blue-fg)] border-[var(--badge-blue-border)]"
+                                                      : "bg-[var(--badge-red-bg)] text-[var(--badge-red-fg)] border-[var(--badge-red-border)]"
+                                                : "bg-background text-muted-foreground border-border hover:bg-secondary"
+                                            )}
+                                          >
+                                            {opt.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
+                          <span>Kehadiran Jam {slot.hourIndex}</span>
+                          <span className="font-medium text-foreground">
+                            {myStatus
+                              ? ATTENDANCE_OPTIONS.find(
+                                  (o) => o.value === myStatus
+                                )?.label
+                              : "Belum dicatat"}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* 5 Notion-style Tabs */}
@@ -309,296 +586,40 @@ export function ClassTabsClient({
               Belum ada sesi belajar.
             </div>
           ) : (
-            sessions.map((ses) => {
-              const isOpen = Boolean(openSessions[ses.id]);
-              const firstSlot = ses.slots[0];
+            <>
+              {activeSessions.length === 0 ? (
+                <p className="text-[13px] text-muted-foreground py-2">
+                  Tidak ada sesi aktif saat ini.
+                </p>
+              ) : (
+                activeSessions.map((ses) => renderSessionCard(ses))
+              )}
 
-              return (
-                <div
-                  key={ses.id}
-                  className="rounded-[var(--radius)] border border-border bg-background overflow-hidden"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-secondary/35">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() =>
-                        setOpenSessions((p) => ({ ...p, [ses.id]: !p[ses.id] }))
-                      }
-                      className="egimu-press flex items-start gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
-                    >
-                      <span className="mt-0.5 text-muted-foreground shrink-0">
-                        <ChevronRight
-                          className={cn(
-                            "h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)]",
-                            isOpen && "rotate-90"
-                          )}
-                          strokeWidth={1.6}
-                        />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[14.5px] font-semibold text-foreground">
-                            {ses.title}
-                          </span>
-                          <Badge
-                            tone={ses.status === "COMPLETED" ? "green" : "blue"}
-                          >
-                            {ses.status === "COMPLETED" ? (
-                              <>
-                                <Lock className="h-3 w-3" strokeWidth={1.6} />
-                                Selesai
-                              </>
-                            ) : (
-                              "Mendatang"
-                            )}
-                          </Badge>
-                        </div>
-                        <p className="text-[12px] text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
-                          {firstSlot && (
-                            <LocalTime
-                              utcIso={firstSlot.startTimeUtc}
-                              mode="date"
-                            />
-                          )}
-                          <span>·</span>
-                          <span>{ses.mentorName}</span>
-                          <span>·</span>
-                          <span>{ses.totalHours} Jam</span>
-                        </p>
-                      </div>
-                    </button>
-
-                    {isStaff && ses.status === "UPCOMING" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => handleCompleteSession(ses.id)}
-                      >
-                        <Check className="h-3.5 w-3.5" strokeWidth={1.7} />
-                        Selesaikan Sesi
-                      </Button>
-                    )}
-                  </div>
-
-                  {isOpen && (
-                    <div className="divide-y divide-border border-t border-border">
-                      {ses.slots.map((slot) => {
-                        const slotOpen = Boolean(openSlots[slot.id]);
-                        const slotAtt = localAttendance[slot.id] ?? {};
-                        const presentCount = Object.values(slotAtt).filter(
-                          (st) => st === "PRESENT"
-                        ).length;
-                        const myStatus = slotAtt[currentUserId];
-                        const saveState = slotSaveState[slot.id] ?? "idle";
-
-                        return (
-                          <div key={slot.id} className="bg-background">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3.5 sm:px-4 py-2.5 sm:pl-9 hover:bg-secondary/25 transition-colors">
-                              <button
-                                type="button"
-                                aria-expanded={slotOpen}
-                                onClick={() =>
-                                  setOpenSlots((p) => ({
-                                    ...p,
-                                    [slot.id]: !p[slot.id],
-                                  }))
-                                }
-                                className="egimu-press flex flex-wrap items-center gap-x-2 gap-y-1 text-left min-w-0 flex-1 cursor-pointer"
-                              >
-                                <span className="text-subtle-foreground shrink-0">
-                                  <ChevronRight
-                                    className={cn(
-                                      "h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)]",
-                                      slotOpen && "rotate-90"
-                                    )}
-                                    strokeWidth={1.6}
-                                  />
-                                </span>
-                                <span className="text-[13px] font-medium text-foreground whitespace-nowrap">
-                                  Jam {slot.hourIndex}
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground whitespace-nowrap">
-                                  <Clock
-                                    className="h-3 w-3 shrink-0"
-                                    strokeWidth={1.6}
-                                  />
-                                  <LocalTime
-                                    utcIso={slot.startTimeUtc}
-                                    endUtcIso={slot.endTimeUtc}
-                                    mode="range"
-                                  />
-                                </span>
-                                {isStaff ? (
-                                  <span className="text-[11.5px] text-subtle-foreground whitespace-nowrap">
-                                    · {presentCount}/{mentees.length} hadir
-                                  </span>
-                                ) : (
-                                  myStatus && (
-                                    <Badge
-                                      tone={
-                                        ATTENDANCE_OPTIONS.find(
-                                          (o) => o.value === myStatus
-                                        )?.tone ?? "gray"
-                                      }
-                                    >
-                                      {ATTENDANCE_OPTIONS.find(
-                                        (o) => o.value === myStatus
-                                      )?.label ?? myStatus}
-                                    </Badge>
-                                  )
-                                )}
-                              </button>
-
-                              {slot.meetLink && ses.status === "UPCOMING" && (
-                                <a
-                                  href={slot.meetLink}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={cn(
-                                    buttonVariants({
-                                      variant: "outline",
-                                      size: "sm",
-                                    }),
-                                    "self-start sm:self-auto shrink-0 ml-5 sm:ml-0"
-                                  )}
-                                >
-                                  Gabung Google Meet · Jam {slot.hourIndex}
-                                  <ExternalLink
-                                    className="h-3 w-3"
-                                    strokeWidth={1.6}
-                                  />
-                                </a>
-                              )}
-                            </div>
-
-                            {slotOpen && (
-                              <div className="border-t border-[var(--border-subtle)] bg-secondary/20 px-3.5 sm:px-4 py-3 sm:pl-14 space-y-2.5">
-                                {isStaff ? (
-                                  <>
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-2">
-                                        <p className="text-[11.5px] font-medium text-subtle-foreground uppercase tracking-[0.04em]">
-                                          Absensi Jam {slot.hourIndex}
-                                        </p>
-                                        {saveState === "saving" && (
-                                          <span className="text-[11px] text-subtle-foreground">
-                                            Menyimpan...
-                                          </span>
-                                        )}
-                                        {saveState === "saved" && (
-                                          <span className="text-[11px] text-[var(--badge-green-fg)]">
-                                            ✓ Tersimpan
-                                          </span>
-                                        )}
-                                      </div>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() =>
-                                          handleInstantMarkAllPresent(slot.id)
-                                        }
-                                      >
-                                        <CheckCheck
-                                          className="h-3.5 w-3.5"
-                                          strokeWidth={1.6}
-                                        />
-                                        Tandai Semua Hadir
-                                      </Button>
-                                    </div>
-
-                                    {mentees.length === 0 ? (
-                                      <p className="text-[12.5px] text-muted-foreground">
-                                        Belum ada mentee.
-                                      </p>
-                                    ) : (
-                                      <div className="divide-y divide-[var(--border-subtle)]">
-                                        {mentees.map((mentee) => {
-                                          const current = slotAtt[mentee.id];
-                                          return (
-                                            <div
-                                              key={mentee.id}
-                                              className="py-2 flex flex-wrap items-center justify-between gap-2"
-                                            >
-                                              <div className="flex items-center gap-2 min-w-0">
-                                                <Avatar
-                                                  name={mentee.name}
-                                                  image={mentee.image}
-                                                  size="xs"
-                                                />
-                                                <span className="text-[13px] text-foreground truncate">
-                                                  {mentee.name}
-                                                </span>
-                                              </div>
-                                              <div className="flex items-center gap-1">
-                                                {ATTENDANCE_OPTIONS.map(
-                                                  (opt) => {
-                                                    const selected =
-                                                      current === opt.value;
-                                                    return (
-                                                      <button
-                                                        key={opt.value}
-                                                        type="button"
-                                                        onClick={() =>
-                                                          handleInstantToggleAttendance(
-                                                            slot.id,
-                                                            mentee.id,
-                                                            opt.value
-                                                          )
-                                                        }
-                                                        className={cn(
-                                                          "egimu-press rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11.5px] font-medium cursor-pointer transition-colors",
-                                                          selected
-                                                            ? opt.tone ===
-                                                              "green"
-                                                              ? "bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border-[var(--badge-green-border)]"
-                                                              : opt.tone ===
-                                                                  "amber"
-                                                                ? "bg-[var(--badge-amber-bg)] text-[var(--badge-amber-fg)] border-[var(--badge-amber-border)]"
-                                                                : opt.tone ===
-                                                                    "blue"
-                                                                  ? "bg-[var(--badge-blue-bg)] text-[var(--badge-blue-fg)] border-[var(--badge-blue-border)]"
-                                                                  : "bg-[var(--badge-red-bg)] text-[var(--badge-red-fg)] border-[var(--badge-red-border)]"
-                                                            : "bg-background text-muted-foreground border-border hover:bg-secondary"
-                                                        )}
-                                                      >
-                                                        {opt.label}
-                                                      </button>
-                                                    );
-                                                  }
-                                                )}
-                                              </div>
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                    )}
-                                  </>
-                                ) : (
-                                  <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
-                                    <span>Kehadiran Jam {slot.hourIndex}</span>
-                                    <span className="font-medium text-foreground">
-                                      {myStatus
-                                        ? ATTENDANCE_OPTIONS.find(
-                                            (o) => o.value === myStatus
-                                          )?.label
-                                        : "Belum dicatat"}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+              {completedSessions.length > 0 && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    aria-expanded={showCompleted}
+                    onClick={() => setShowCompleted((v) => !v)}
+                    className="egimu-press inline-flex items-center gap-1.5 py-1 text-[12.5px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                  >
+                    <ChevronRight
+                      className={cn(
+                        "h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)]",
+                        showCompleted && "rotate-90"
+                      )}
+                      strokeWidth={1.7}
+                    />
+                    <span>Sesi selesai ({completedSessions.length})</span>
+                  </button>
+                  {showCompleted && (
+                    <div className="mt-2.5 space-y-3 opacity-85">
+                      {completedSessions.map((ses) => renderSessionCard(ses))}
                     </div>
                   )}
                 </div>
-              );
-            })
+              )}
+            </>
           )}
         </div>
       )}

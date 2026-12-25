@@ -1,7 +1,7 @@
 "use server";
 
 import crypto from "crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
@@ -56,25 +56,25 @@ export async function createSessionAction(input: {
   });
 
   // 1 blok jam = 45 menit aktif + 15 menit istirahat (60 menit total)
-  for (let i = 0; i < meetLinks.length; i++) {
+  const slotRows = meetLinks.map((meetLink, i) => {
     const slotStart = new Date(startBase.getTime() + i * 60 * 60 * 1000);
     const slotEnd = new Date(slotStart.getTime() + 45 * 60 * 1000);
     const breakEnd = new Date(slotStart.getTime() + 60 * 60 * 1000);
-
-    await db.insert(sessionSlots).values({
+    return {
       id: `slot-${sessionId}-${i + 1}`,
       sessionId,
       hourIndex: i + 1,
       startTimeUtc: slotStart,
       endTimeUtc: slotEnd,
       breakEndUtc: breakEnd,
-      meetLink: meetLinks[i] || "",
-    });
-  }
+      meetLink: meetLink || "",
+    };
+  });
+  await db.insert(sessionSlots).values(slotRows);
 
   // Notify mentees in class
   const members = await db
-    .select()
+    .select({ userId: classMembers.userId })
     .from(classMembers)
     .where(
       and(
@@ -83,14 +83,16 @@ export async function createSessionAction(input: {
       )
     );
 
-  for (const m of members) {
-    await db.insert(notifications).values({
-      id: `notif-${crypto.randomUUID().slice(0, 8)}`,
-      userId: m.userId,
-      title: "Jadwal Sesi Baru",
-      message: `${user.name} menjadwalkan "${title}" (${meetLinks.length} jam).`,
-      targetUrl: `/classes/${classId}`,
-    });
+  if (members.length > 0) {
+    await db.insert(notifications).values(
+      members.map((m) => ({
+        id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+        userId: m.userId,
+        title: "Jadwal Sesi Baru",
+        message: `${user.name} menjadwalkan "${title}" (${meetLinks.length} jam).`,
+        targetUrl: `/classes/${classId}`,
+      }))
+    );
   }
 
   schedulePushNotification({
@@ -118,23 +120,23 @@ export async function saveBulkSlotAttendanceAction(input: {
   const db = await getDb();
   const now = new Date();
 
-  for (const entry of input.entries) {
-    await db
-      .insert(sessionSlotAttendance)
-      .values({
+  await db
+    .insert(sessionSlotAttendance)
+    .values(
+      input.entries.map((entry) => ({
         slotId: input.slotId,
         menteeId: entry.menteeId,
         status: entry.status,
         updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [sessionSlotAttendance.slotId, sessionSlotAttendance.menteeId],
-        set: {
-          status: entry.status,
-          updatedAt: now,
-        },
-      });
-  }
+      }))
+    )
+    .onConflictDoUpdate({
+      target: [sessionSlotAttendance.slotId, sessionSlotAttendance.menteeId],
+      set: {
+        status: sql`excluded.status`,
+        updatedAt: now,
+      },
+    });
 
   return { ok: true as const };
 }
@@ -175,25 +177,27 @@ export async function markAllPresentForSlotAction(input: {
   menteeIds: string[];
 }) {
   await requireUser({ roles: ["MENTOR", "ADMIN"] });
+  if (input.menteeIds.length === 0) return { ok: true as const };
   const db = await getDb();
+  const now = new Date();
 
-  for (const menteeId of input.menteeIds) {
-    await db
-      .insert(sessionSlotAttendance)
-      .values({
+  await db
+    .insert(sessionSlotAttendance)
+    .values(
+      input.menteeIds.map((menteeId) => ({
         slotId: input.slotId,
         menteeId,
+        status: "PRESENT" as const,
+        updatedAt: now,
+      }))
+    )
+    .onConflictDoUpdate({
+      target: [sessionSlotAttendance.slotId, sessionSlotAttendance.menteeId],
+      set: {
         status: "PRESENT",
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: [sessionSlotAttendance.slotId, sessionSlotAttendance.menteeId],
-        set: {
-          status: "PRESENT",
-          updatedAt: new Date(),
-        },
-      });
-  }
+        updatedAt: now,
+      },
+    });
 
   revalidatePath(`/classes/${input.classId}`);
   revalidatePath("/dashboard");

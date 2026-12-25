@@ -16,11 +16,19 @@ export default async function LibraryPage() {
 
   const [sharedMaterials, allUsers] = await Promise.all([
     db
-      .select()
+      .select({
+        id: materials.id,
+        type: materials.type,
+        title: materials.title,
+        authorId: materials.authorId,
+        tags: materials.tags,
+        youtubeVideoId: materials.youtubeVideoId,
+        createdAt: materials.createdAt,
+      })
       .from(materials)
       .where(eq(materials.isShared, true))
       .orderBy(desc(materials.createdAt)),
-    db.select().from(users),
+    db.select({ id: users.id, name: users.name }).from(users),
   ]);
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   EditorContent,
   Extension,
@@ -19,6 +20,7 @@ import {
   ArrowUp,
   Bold,
   Check,
+  ChevronsRight,
   Heading2,
   Italic,
   List,
@@ -39,6 +41,18 @@ export type DocumentEngineMode =
   | "material-edit"
   | "assignment-work"
   | "assignment-review";
+
+const AUTOSAVE_BASE_MS = 5000;
+const AUTOSAVE_BUSY_MS = 8000;
+const AUTOSAVE_HEAVY_MS = 10000;
+
+function getFixedAutosaveOverrideMs(): number | null {
+  const raw = process.env.NEXT_PUBLIC_AUTOSAVE_DEBOUNCE_MS;
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 1000) return null;
+  return Math.min(parsed, 30000);
+}
 
 const quoteHighlightKey = new PluginKey("egimuQuoteHighlight");
 
@@ -253,6 +267,7 @@ export function DocumentEngine({
   onChangeContent,
   onSaveDocument,
   onSaveComments,
+  flushSaveRef,
   compact = false,
 }: {
   mode: DocumentEngineMode;
@@ -270,6 +285,7 @@ export function DocumentEngine({
     comments: InlineCommentThread[]
   ) => Promise<void>;
   onSaveComments?: (comments: InlineCommentThread[]) => Promise<void>;
+  flushSaveRef?: React.MutableRefObject<(() => Promise<void>) | null>;
   compact?: boolean;
 }) {
   const isEditable = mode === "material-edit" || mode === "assignment-work";
@@ -291,6 +307,11 @@ export function DocumentEngine({
     top: number;
   } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [marginAnchors, setMarginAnchors] = useState<
     { top: number; threadIds: string[]; hasOrphaned: boolean }[]
   >([]);
@@ -316,7 +337,16 @@ export function DocumentEngine({
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const draftFormRef = useRef<HTMLFormElement | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const fixedAutosaveMs = useMemo(() => getFixedAutosaveOverrideMs(), []);
+  const autosaveDelayMsRef = useRef<number>(
+    fixedAutosaveMs ?? AUTOSAVE_BASE_MS
+  );
+  const lastSavedSnapshotRef = useRef<string>(JSON.stringify(initialContent));
+  const pendingSaveFnRef = useRef<(() => Promise<void>) | null>(null);
+  const commentsRef = useRef<InlineCommentThread[]>(initialComments);
   const quotesRef = useRef<CommentAnchorMeta[]>([]);
+
+  commentsRef.current = comments;
 
   // Recompute orphaned state automatically against normalized document text
   const syncedComments = useMemo(() => {
@@ -370,14 +400,20 @@ export function DocumentEngine({
       onChangeContent?.(json);
 
       if (isEditable && onSaveDocument) {
+        const snapshot = JSON.stringify(json);
+        if (snapshot === lastSavedSnapshotRef.current) {
+          return;
+        }
         setSaveState("saving");
         if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = window.setTimeout(async () => {
+
+        const performSave = async () => {
+          pendingSaveFnRef.current = null;
           const anchorMap = quoteHighlightKey.getState(ed.state) as
             | Map<string, AnchorRange>
             | undefined;
           const normPlain = normalizeWs(plain);
-          const nextSynced = comments.map((c) => {
+          const nextSynced = commentsRef.current.map((c) => {
             const liveRange = anchorMap?.get(c.id);
             const normQ = normalizeWs(c.originalQuote);
             return {
@@ -387,9 +423,37 @@ export function DocumentEngine({
               isOrphaned: normQ.length > 0 && !normPlain.includes(normQ),
             };
           });
-          await onSaveDocument(json, nextSynced);
-          setSaveState("saved");
-        }, 1000);
+          const startedAt = performance.now();
+          try {
+            await onSaveDocument(json, nextSynced);
+            const elapsed = performance.now() - startedAt;
+            if (fixedAutosaveMs === null) {
+              if (elapsed > 1800) {
+                autosaveDelayMsRef.current = AUTOSAVE_HEAVY_MS;
+              } else if (elapsed >= 800) {
+                autosaveDelayMsRef.current = AUTOSAVE_BUSY_MS;
+              } else if (elapsed < 600) {
+                autosaveDelayMsRef.current =
+                  autosaveDelayMsRef.current === AUTOSAVE_HEAVY_MS
+                    ? AUTOSAVE_BUSY_MS
+                    : AUTOSAVE_BASE_MS;
+              }
+            }
+            lastSavedSnapshotRef.current = snapshot;
+            setSaveState("saved");
+          } catch {
+            if (fixedAutosaveMs === null) {
+              autosaveDelayMsRef.current = AUTOSAVE_HEAVY_MS;
+            }
+            pendingSaveFnRef.current = performSave;
+            setSaveState("idle");
+          }
+        };
+
+        pendingSaveFnRef.current = performSave;
+        saveTimerRef.current = window.setTimeout(() => {
+          void performSave();
+        }, autosaveDelayMsRef.current);
       }
     },
   });
@@ -497,8 +561,39 @@ export function DocumentEngine({
   }, [activePopover, draftQuote]);
 
   useEffect(() => {
+    if (!flushSaveRef) return;
+    flushSaveRef.current = async () => {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      if (pendingSaveFnRef.current) {
+        await pendingSaveFnRef.current();
+      }
+    };
     return () => {
-      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      flushSaveRef.current = null;
+    };
+  }, [flushSaveRef]);
+
+  useEffect(() => {
+    if (!isEditable || !onSaveDocument) return;
+    function onBeforeUnload(e: BeforeUnloadEvent) {
+      if (pendingSaveFnRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isEditable, onSaveDocument]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -1065,7 +1160,7 @@ export function DocumentEngine({
                   "--popover-top": `${draftQuote.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[310px] rounded-[var(--radius-lg)] bg-popover p-4 space-y-3 shadow-[var(--shadow-popover)] egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-3 z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[300px] rounded-[var(--radius-lg)] bg-popover p-3.5 space-y-2.5 shadow-[var(--shadow-popover)] ring-1 ring-border/50 egimu-popover-enter origin-bottom md:origin-top-right"
             >
               <textarea
                 value={draftText}
@@ -1076,7 +1171,7 @@ export function DocumentEngine({
                 autoFocus
                 className="w-full resize-none bg-transparent text-[13.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none leading-relaxed"
               />
-              <div className="flex items-center justify-end gap-1.5 pt-1">
+              <div className="flex items-center justify-end gap-1.5">
                 <Button
                   type="button"
                   variant="ghost"
@@ -1111,8 +1206,16 @@ export function DocumentEngine({
                   "--popover-top": `${activePopover.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 max-h-[65vh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[320px] md:max-h-[420px] rounded-[var(--radius-lg)] bg-popover shadow-[var(--shadow-popover)] divide-y divide-[var(--border-subtle)] egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-3 z-40 max-h-[65vh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[310px] md:max-h-[420px] rounded-[var(--radius-lg)] bg-popover shadow-[var(--shadow-popover)] ring-1 ring-border/50 divide-y divide-[var(--border-subtle)] egimu-popover-enter origin-bottom md:origin-top-right"
             >
+              <button
+                type="button"
+                onClick={() => setActivePopover(null)}
+                aria-label="Tutup komentar"
+                className="md:hidden egimu-press absolute right-2.5 top-2.5 z-10 h-6 w-6 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.7} />
+              </button>
               {popoverThreads.map((thread) => renderThreadItem(thread))}
             </div>
           )}
@@ -1121,66 +1224,116 @@ export function DocumentEngine({
         </div>
       </div>
 
-      {/* Desktop Mid-Right Edge FOB (whisper-quiet edge handle) */}
-      {showCommentRail && !drawerOpen && (
-        <button
-          type="button"
-          onClick={() => {
-            setActivePopover(null);
-            setDrawerOpen(true);
-          }}
-          title="Semua komentar"
-          aria-label="Semua komentar"
-          className="hidden md:flex egimu-press fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1.5 rounded-l-full border-y border-l border-[var(--border-subtle)] bg-background/95 backdrop-blur-xs pl-2.5 pr-3 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary/70 cursor-pointer transition-colors"
-        >
-          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.7} />
-          <span className="text-[12px] font-medium tabular-nums">
-            {openCommentCount > 0 ? openCommentCount : syncedComments.length}
-          </span>
-        </button>
-      )}
+      {/* Desktop Mid-Right Viewport Edge FOB (portaled to body so it always pins to webpage right edge) */}
+      {mounted &&
+        showCommentRail &&
+        !drawerOpen &&
+        createPortal(
+          <button
+            type="button"
+            onClick={() => {
+              setActivePopover(null);
+              setDrawerOpen(true);
+            }}
+            title="Buka panel komentar"
+            aria-label="Buka panel komentar"
+            className="hidden md:flex egimu-press fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1.5 rounded-l-full border-y border-l border-border/80 bg-background/95 backdrop-blur-xs pl-2.5 pr-3 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary/60 shadow-[var(--shadow-xs)] cursor-pointer transition-colors"
+          >
+            <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span className="text-[12px] font-medium tabular-nums">
+              {openCommentCount > 0 ? openCommentCount : syncedComments.length}
+            </span>
+          </button>,
+          document.body
+        )}
 
-      {/* Right Slide-In Comments Drawer (flat hairline-divided threads, zero nested cards) */}
-      {showCommentRail && drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Daftar komentar dokumen"
-        >
+      {/* Desktop Option B: Full-Height Docked Right Sidebar (portaled into AppShell #egimu-right-dock) */}
+      {mounted &&
+        showCommentRail &&
+        drawerOpen &&
+        (() => {
+          const rightDockEl = document.getElementById("egimu-right-dock");
+          const desktopPanel = (
+            <aside
+              aria-label="Daftar komentar dokumen"
+              className="hidden md:flex sticky top-0 h-screen w-[340px] shrink-0 flex-col border-l border-border bg-sidebar egimu-drawer-right-enter"
+            >
+              <div className="flex h-12 shrink-0 items-center justify-between px-4 border-b border-[var(--border-subtle)]">
+                <h2 className="text-[13px] font-semibold text-foreground tracking-[-0.01em]">
+                  Komentar ({syncedComments.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  title="Tutup panel komentar"
+                  aria-label="Tutup panel komentar"
+                  className="egimu-press h-6 w-6 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-muted-foreground hover:bg-[var(--sidebar-hover)] hover:text-foreground cursor-pointer transition-colors"
+                >
+                  <ChevronsRight className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+                {syncedComments.length === 0 ? (
+                  <p className="text-[13px] text-subtle-foreground px-4 py-6">
+                    Belum ada komentar.
+                  </p>
+                ) : (
+                  syncedComments.map((thread) =>
+                    renderThreadItem(thread, { inDrawer: true })
+                  )
+                )}
+              </div>
+            </aside>
+          );
+          return rightDockEl ? createPortal(desktopPanel, rightDockEl) : null;
+        })()}
+
+      {/* Mobile Full-Height Right Slide-In Comments Drawer */}
+      {mounted &&
+        showCommentRail &&
+        drawerOpen &&
+        createPortal(
           <div
-            className="egimu-backdrop-enter fixed inset-0 bg-foreground/10"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <aside className="egimu-drawer-right-enter relative z-10 flex h-full w-[350px] max-w-[92vw] flex-col bg-background border-l border-[var(--border-subtle)] shadow-[var(--shadow-popover)]">
-            <div className="flex h-12 shrink-0 items-center justify-between px-5 border-b border-[var(--border-subtle)]">
-              <h2 className="text-[13.5px] font-semibold text-foreground">
-                Komentar ({syncedComments.length})
-              </h2>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Tutup panel komentar"
-                className="egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer transition-colors"
-              >
-                <X className="h-4 w-4" strokeWidth={1.7} />
-              </button>
-            </div>
+            className="fixed inset-0 z-50 md:hidden flex justify-end"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Daftar komentar dokumen"
+          >
+            <div
+              className="egimu-backdrop-enter fixed inset-0 bg-foreground/15 backdrop-blur-[1px]"
+              onClick={() => setDrawerOpen(false)}
+            />
+            <aside className="egimu-drawer-right-enter relative z-10 flex h-full w-[330px] max-w-[90vw] flex-col bg-background border-l border-border shadow-[var(--shadow-popover)]">
+              <div className="flex h-12 shrink-0 items-center justify-between px-4 border-b border-[var(--border-subtle)]">
+                <h2 className="text-[13.5px] font-semibold text-foreground">
+                  Komentar ({syncedComments.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Tutup panel komentar"
+                  className="egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer transition-colors"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.7} />
+                </button>
+              </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
-              {syncedComments.length === 0 ? (
-                <p className="text-[13px] text-subtle-foreground px-5 py-6">
-                  Belum ada komentar.
-                </p>
-              ) : (
-                syncedComments.map((thread) =>
-                  renderThreadItem(thread, { inDrawer: true })
-                )
-              )}
-            </div>
-          </aside>
-        </div>
-      )}
+              <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+                {syncedComments.length === 0 ? (
+                  <p className="text-[13px] text-subtle-foreground px-4 py-6">
+                    Belum ada komentar.
+                  </p>
+                ) : (
+                  syncedComments.map((thread) =>
+                    renderThreadItem(thread, { inDrawer: true })
+                  )
+                )}
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   GraduationCap,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UserCheck,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,8 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { UserRole } from "@/db/schema";
 
 interface PreviewAccount {
@@ -26,18 +29,38 @@ interface PreviewAccount {
   onboardingDone: boolean;
 }
 
+interface LocalDevUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  hasCompletedOnboarding: boolean;
+}
+
 export function LoginClient({
   previewMode,
+  localDevBypass = false,
+  localDevUsers = [],
   needsFirstAdminSetup = false,
   previewAccounts,
 }: {
   previewMode: boolean;
+  localDevBypass?: boolean;
+  localDevUsers?: LocalDevUser[];
   needsFirstAdminSetup?: boolean;
   previewAccounts: PreviewAccount[];
 }) {
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [devEmail, setDevEmail] = useState("");
+  const [devRole, setDevRole] = useState<UserRole>("ADMIN");
+  const [devSubmitting, setDevSubmitting] = useState(false);
+  const [devCleaning, setDevCleaning] = useState(false);
+
+  const devCreatedCount = localDevUsers.filter((u) =>
+    u.id.startsWith("dev-")
+  ).length;
 
   async function handleGoogleLogin() {
     try {
@@ -74,6 +97,80 @@ export function LoginClient({
     } catch {
       toast.error("Terjadi kesalahan jaringan.");
       setLoadingId(null);
+    }
+  }
+
+  async function handleLocalDevSwitch(userId: string) {
+    try {
+      setLoadingId(userId);
+      const res = await fetch("/api/dev/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "switch", userId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Gagal masuk dengan bypass lokal.");
+        setLoadingId(null);
+        return;
+      }
+      router.push(data.redirectTo || "/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Terjadi kesalahan jaringan.");
+      setLoadingId(null);
+    }
+  }
+
+  async function handleLocalDevQuickLogin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!devEmail.trim()) return;
+    try {
+      setDevSubmitting(true);
+      const res = await fetch("/api/dev/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "quick",
+          email: devEmail.trim(),
+          role: devRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Gagal login lokal.");
+        setDevSubmitting(false);
+        return;
+      }
+      router.push(data.redirectTo || "/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Terjadi kesalahan jaringan.");
+      setDevSubmitting(false);
+    }
+  }
+
+  async function handleLocalDevCleanup() {
+    try {
+      setDevCleaning(true);
+      const res = await fetch("/api/dev/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cleanup" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Gagal membersihkan akun dev.");
+        return;
+      }
+      toast.success(
+        `${data.deletedCount ?? 0} akun dev beserta konten & interaksinya dibersihkan.`
+      );
+      router.refresh();
+    } catch {
+      toast.error("Terjadi kesalahan jaringan.");
+    } finally {
+      setDevCleaning(false);
     }
   }
 
@@ -179,6 +276,113 @@ export function LoginClient({
                 )}
               </p>
             </div>
+
+            {localDevBypass && (
+              <div className="pt-4 border-t border-border space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+                    Local Dev Bypass · Real DB
+                  </p>
+                  <Badge tone="amber">Localhost Only</Badge>
+                </div>
+
+                {localDevUsers.length > 0 && (
+                  <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
+                    {localDevUsers.map((u) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        disabled={loadingId !== null || devSubmitting}
+                        onClick={() => handleLocalDevSwitch(u.id)}
+                        className="egimu-press w-full text-left flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-border bg-secondary/35 px-3 py-2 hover:bg-secondary/70 cursor-pointer disabled:opacity-60"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[13px] font-medium text-foreground truncate">
+                              {u.name}
+                            </span>
+                            <Badge
+                              tone={
+                                u.role === "ADMIN"
+                                  ? "purple"
+                                  : u.role === "MENTOR"
+                                    ? "blue"
+                                    : "green"
+                              }
+                            >
+                              {u.role}
+                            </Badge>
+                          </div>
+                          <p className="text-[11.5px] text-subtle-foreground truncate">
+                            {u.email}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 text-subtle-foreground shrink-0"
+                          strokeWidth={1.6}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleLocalDevQuickLogin}
+                  className="space-y-2 pt-1"
+                >
+                  <p className="text-[11.5px] text-subtle-foreground">
+                    Atau masuk / buat user baru di DB lokal:
+                  </p>
+                  <div className="flex gap-1.5">
+                    <Input
+                      type="email"
+                      value={devEmail}
+                      onChange={(e) => setDevEmail(e.target.value)}
+                      placeholder="email@contoh.com"
+                      className="h-8 text-[12.5px]"
+                      required
+                    />
+                    <Select
+                      value={devRole}
+                      onChange={(e) => setDevRole(e.target.value as UserRole)}
+                      className="h-8 w-[108px] shrink-0 text-[12px]"
+                    >
+                      <option value="ADMIN">ADMIN</option>
+                      <option value="MENTOR">MENTOR</option>
+                      <option value="MENTEE">MENTEE</option>
+                    </Select>
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    size="sm"
+                    disabled={devSubmitting || devCleaning || !devEmail.trim()}
+                    className="w-full justify-center"
+                  >
+                    {devSubmitting ? "Masuk..." : "Masuk Tanpa Google OAuth"}
+                  </Button>
+                </form>
+
+                {devCreatedCount > 0 && (
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] text-subtle-foreground">
+                      {devCreatedCount} akun dev (`dev-*`) di DB
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={devCleaning || devSubmitting}
+                      onClick={handleLocalDevCleanup}
+                      className="text-destructive hover:text-destructive hover:bg-[var(--badge-red-bg)] h-7 px-2 text-[12px]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+                      {devCleaning ? "Membersihkan..." : "Bersihkan Akun Dev"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-5">

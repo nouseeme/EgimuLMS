@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { classes, comments, getDb, materials, users } from "@/db";
+import { classes, classMembers, comments, getDb, materials, users } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { BackIconButton } from "@/components/ui/back-icon-button";
 import { DocumentEngine } from "@/components/document-engine/document-engine";
@@ -19,7 +19,7 @@ export default async function MaterialDetailPage({
   const { classId, materialId } = await params;
   const db = await getDb();
 
-  const [[cls], [mat], matComments, allUsers] = await Promise.all([
+  const [[cls], [mat], matComments, members, allUsers] = await Promise.all([
     db.select().from(classes).where(eq(classes.id, classId)).limit(1),
     db.select().from(materials).where(eq(materials.id, materialId)).limit(1),
     db
@@ -27,6 +27,7 @@ export default async function MaterialDetailPage({
       .from(comments)
       .where(eq(comments.materialId, materialId))
       .orderBy(asc(comments.createdAt)),
+    db.select().from(classMembers).where(eq(classMembers.classId, classId)),
     db.select().from(users),
   ]);
 
@@ -34,6 +35,19 @@ export default async function MaterialDetailPage({
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
   const author = userMap.get(mat.authorId);
+
+  const mentionUserIds = Array.from(
+    new Set([...members.map((m) => m.userId), mat.authorId])
+  );
+  const mentionableUsers = mentionUserIds
+    .map((id) => userMap.get(id))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u))
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      image: u.image,
+      role: u.role,
+    }));
 
   const commentDTOs: CommentItemDTO[] = matComments.map((c) => {
     const u = userMap.get(c.userId);
@@ -94,6 +108,7 @@ export default async function MaterialDetailPage({
 
       <CommentThread
         comments={commentDTOs}
+        mentionableUsers={mentionableUsers}
         currentUserId={user.id}
         currentUserRole={user.role}
         materialId={mat.id}

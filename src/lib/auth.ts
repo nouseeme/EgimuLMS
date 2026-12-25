@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
 import { getDb, schema } from "@/db/accessor";
-import { getAdminEmails, getAppUrl, isPreviewMode } from "@/lib/env";
+import { getAdminEmails, getAppUrl, isLocalDevAuthBypass, isPreviewMode } from "@/lib/env";
 import type { UserRole } from "@/db/schema";
 
 export const PREVIEW_COOKIE_NAME = "egimu_preview_user_id";
+export const LOCAL_DEV_COOKIE_NAME = "egimu_local_dev_user_id";
 
 export interface AppSessionUser {
   id: string;
@@ -28,11 +29,12 @@ let cachedAuth: ReturnType<typeof createBetterAuth> | null = null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function createBetterAuth(db: any) {
   const preview = isPreviewMode();
+  const devBypass = isLocalDevAuthBypass();
   const secret = process.env.BETTER_AUTH_SECRET?.trim();
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
-  if (!preview) {
+  if (!preview && !devBypass) {
     if (!secret) {
       throw new Error(
         "BETTER_AUTH_SECRET is required when PREVIEW_MODE is disabled."
@@ -220,11 +222,56 @@ export async function getCurrentUser(): Promise<AppSessionUser | null> {
     };
   }
 
+  if (isLocalDevAuthBypass()) {
+    const cookieStore = await cookies();
+    const localUserId = cookieStore.get(LOCAL_DEV_COOKIE_NAME)?.value;
+    if (localUserId) {
+      const [found] = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, localUserId))
+        .limit(1);
+
+      if (found) {
+        return {
+          id: found.id,
+          name: found.name,
+          email: found.email,
+          image: found.image,
+          role: found.role,
+          calendarToken: found.calendarToken,
+          hasCompletedTour: found.hasCompletedTour,
+          hasCompletedOnboarding: found.hasCompletedOnboarding,
+        };
+      }
+    }
+  }
+
   const auth = await getAuth();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session?.user) return null;
+
+  const su = session.user as typeof session.user & {
+    role?: UserRole;
+    calendarToken?: string;
+    hasCompletedTour?: boolean;
+    hasCompletedOnboarding?: boolean;
+  };
+
+  if (su.role && su.calendarToken) {
+    return {
+      id: su.id,
+      name: su.name,
+      email: su.email,
+      image: su.image ?? null,
+      role: su.role,
+      calendarToken: su.calendarToken,
+      hasCompletedTour: Boolean(su.hasCompletedTour),
+      hasCompletedOnboarding: Boolean(su.hasCompletedOnboarding),
+    };
+  }
 
   const [found] = await db
     .select()

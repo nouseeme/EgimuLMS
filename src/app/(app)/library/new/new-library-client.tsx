@@ -20,13 +20,43 @@ export function NewLibraryResourceClient() {
   const router = useRouter();
   const [type, setType] = useState<"MATERI" | "VIDEO">("MATERI");
   const [title, setTitle] = useState("");
+  const [titleTouched, setTitleTouched] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [urlTouched, setUrlTouched] = useState(false);
   const [contentDoc, setContentDoc] = useState<JSONContent>(EMPTY_DOC);
   const [tags, setTags] = useState<string[]>(["YTB"]);
   const [isPending, startTransition] = useTransition();
 
+  const titleError =
+    titleTouched && title.trim().length < 3
+      ? "Judul minimal 3 karakter."
+      : undefined;
+  const urlError =
+    type === "VIDEO" &&
+    urlTouched &&
+    !/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i.test(
+      youtubeUrl.trim()
+    )
+      ? "Masukkan URL YouTube yang valid (youtube.com atau youtu.be)."
+      : undefined;
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setTitleTouched(true);
+    if (type === "VIDEO") setUrlTouched(true);
+    if (title.trim().length < 3) {
+      toast.error("Judul minimal 3 karakter.");
+      return;
+    }
+    if (
+      type === "VIDEO" &&
+      !/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i.test(
+        youtubeUrl.trim()
+      )
+    ) {
+      toast.error("Masukkan URL YouTube yang valid.");
+      return;
+    }
     startTransition(async () => {
       const res = await createPublicResourceAction({
         type,
@@ -89,10 +119,20 @@ export function NewLibraryResourceClient() {
         </span>
         <Input
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setTitleTouched(true);
+          }}
           placeholder="Judul materi atau video..."
+          aria-invalid={Boolean(titleError)}
+          className={titleError ? "border-destructive" : undefined}
           required
         />
+        {titleError && (
+          <span className="block text-[11.5px] text-destructive">
+            {titleError}
+          </span>
+        )}
       </label>
 
       {type === "VIDEO" && (
@@ -103,10 +143,20 @@ export function NewLibraryResourceClient() {
           <Input
             type="url"
             value={youtubeUrl}
-            onChange={(e) => setYoutubeUrl(e.target.value)}
+            onChange={(e) => {
+              setYoutubeUrl(e.target.value);
+              setUrlTouched(true);
+            }}
             placeholder="https://www.youtube.com/watch?v=..."
+            aria-invalid={Boolean(urlError)}
+            className={urlError ? "border-destructive" : undefined}
             required
           />
+          {urlError && (
+            <span className="block text-[11.5px] text-destructive">
+              {urlError}
+            </span>
+          )}
         </label>
       )}
 

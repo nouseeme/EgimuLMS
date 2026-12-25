@@ -69,18 +69,74 @@ export default async function DashboardPage({
     allUsers,
   ] = await Promise.all([
     db
-      .select()
+      .select({
+        id: announcements.id,
+        title: announcements.title,
+        content: announcements.content,
+      })
       .from(announcements)
       .orderBy(desc(announcements.isPinned), desc(announcements.createdAt))
-      .limit(3),
-    db.select().from(classes).orderBy(desc(classes.createdAt)),
-    db.select().from(classMembers),
-    db.select().from(classSessions),
-    db.select().from(assignments),
-    db.select().from(submissions),
-    db.select().from(checklistItems),
-    db.select().from(checklistCompletions),
-    db.select().from(users),
+      .limit(1),
+    db
+      .select({
+        id: classes.id,
+        name: classes.name,
+        program: classes.program,
+        description: classes.description,
+      })
+      .from(classes)
+      .orderBy(desc(classes.createdAt)),
+    db
+      .select({
+        classId: classMembers.classId,
+        userId: classMembers.userId,
+        roleInClass: classMembers.roleInClass,
+      })
+      .from(classMembers),
+    db
+      .select({
+        id: classSessions.id,
+        classId: classSessions.classId,
+        mentorId: classSessions.mentorId,
+        title: classSessions.title,
+        totalHours: classSessions.totalHours,
+        status: classSessions.status,
+      })
+      .from(classSessions),
+    db
+      .select({
+        id: assignments.id,
+        classId: assignments.classId,
+        type: assignments.type,
+        title: assignments.title,
+      })
+      .from(assignments),
+    db
+      .select({
+        id: submissions.id,
+        assignmentId: submissions.assignmentId,
+        menteeId: submissions.menteeId,
+        status: submissions.status,
+      })
+      .from(submissions),
+    db
+      .select({
+        id: checklistItems.id,
+        assignmentId: checklistItems.assignmentId,
+      })
+      .from(checklistItems),
+    db
+      .select({
+        checklistItemId: checklistCompletions.checklistItemId,
+        userId: checklistCompletions.userId,
+      })
+      .from(checklistCompletions),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+      })
+      .from(users),
   ]);
 
   const classMap = new Map(allClasses.map((c) => [c.id, c]));

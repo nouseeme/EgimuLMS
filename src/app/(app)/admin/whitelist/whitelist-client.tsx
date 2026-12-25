@@ -20,9 +20,25 @@ export function BulkWhitelistClient({
 }) {
   const router = useRouter();
   const [rawEmails, setRawEmails] = useState("");
+  const [emailsTouched, setEmailsTouched] = useState(false);
   const [role, setRole] = useState<UserRole>("MENTEE");
   const [selectedClassIds, setSelectedClassIds] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
+
+  const parsedTokens = rawEmails
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const invalidEmails = parsedTokens.filter(
+    (token) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(token)
+  );
+  const validEmailsCount = parsedTokens.length - invalidEmails.length;
+  const emailError =
+    emailsTouched && parsedTokens.length === 0
+      ? "Masukkan minimal 1 alamat email."
+      : emailsTouched && invalidEmails.length > 0
+        ? `Format email tidak valid: ${invalidEmails.slice(0, 2).join(", ")}${invalidEmails.length > 2 ? ` (+${invalidEmails.length - 2} lainnya)` : ""}`
+        : undefined;
 
   function toggleClass(id: string) {
     setSelectedClassIds((prev) =>
@@ -32,6 +48,11 @@ export function BulkWhitelistClient({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setEmailsTouched(true);
+    if (parsedTokens.length === 0 || invalidEmails.length > 0) {
+      toast.error(emailError || "Periksa kembali daftar email.");
+      return;
+    }
     startTransition(async () => {
       const res = await addBulkWhitelist({
         rawEmails,
@@ -67,14 +88,27 @@ export function BulkWhitelistClient({
           </span>
           <Textarea
             value={rawEmails}
-            onChange={(e) => setRawEmails(e.target.value)}
+            onChange={(e) => {
+              setRawEmails(e.target.value);
+              setEmailsTouched(true);
+            }}
             rows={6}
             placeholder={"peserta1@gmail.com\npeserta2@gmail.com\nmentor.baru@gmail.com"}
+            aria-invalid={Boolean(emailError)}
+            className={emailError ? "border-destructive" : undefined}
             required
           />
-          <span className="block text-[11.5px] text-subtle-foreground">
-            Email yang sudah ada akan diperbarui role & kelas default-nya.
-          </span>
+          {emailError ? (
+            <span className="block text-[11.5px] text-destructive">
+              {emailError}
+            </span>
+          ) : (
+            <span className="block text-[11.5px] text-subtle-foreground">
+              {validEmailsCount > 0
+                ? `${validEmailsCount} email valid terdeteksi. Email yang sudah ada akan diperbarui role & kelas default-nya.`
+                : "Email yang sudah ada akan diperbarui role & kelas default-nya."}
+            </span>
+          )}
         </label>
 
         <label className="block space-y-1.5">

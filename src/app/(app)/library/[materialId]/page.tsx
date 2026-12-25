@@ -34,6 +34,20 @@ export default async function LibraryMaterialDetailPage({
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
   const author = userMap.get(mat.authorId);
 
+  // Global library material: author + users who have participated in this discussion
+  const mentionUserIds = Array.from(
+    new Set([mat.authorId, ...matComments.map((c) => c.userId)])
+  );
+  const mentionableUsers = mentionUserIds
+    .map((id) => userMap.get(id))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u))
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      image: u.image,
+      role: u.role,
+    }));
+
   const commentDTOs: CommentItemDTO[] = matComments.map((c) => {
     const u = userMap.get(c.userId);
     return {
@@ -95,6 +109,7 @@ export default async function LibraryMaterialDetailPage({
 
       <CommentThread
         comments={commentDTOs}
+        mentionableUsers={mentionableUsers}
         currentUserId={user.id}
         currentUserRole={user.role}
         materialId={mat.id}

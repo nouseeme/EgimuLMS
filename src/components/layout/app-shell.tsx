@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -29,6 +29,10 @@ import {
   NotificationBellPopover,
   type TopbarNotificationDTO,
 } from "@/components/notifications/notification-bell-popover";
+import {
+  PostOnboardingSetupModal,
+  PREVIEW_SETUP_STORAGE_PREFIX,
+} from "@/components/layout/post-onboarding-setup-modal";
 import { DEMO_USERS } from "@/db/seed";
 
 interface NavItem {
@@ -106,11 +110,13 @@ const PREVIEW_SWITCH_OPTIONS = [
 export function AppShell({
   user,
   previewMode,
+  localDevBypass = false,
   notifications = [],
   children,
 }: {
   user: AppSessionUser;
   previewMode: boolean;
+  localDevBypass?: boolean;
   notifications?: TopbarNotificationDTO[];
   children: React.ReactNode;
 }) {
@@ -216,6 +222,11 @@ export function AppShell({
 
   async function handleSignOut() {
     if (previewMode) {
+      try {
+        sessionStorage.removeItem(`${PREVIEW_SETUP_STORAGE_PREFIX}${user.id}`);
+      } catch {
+        // Ignore
+      }
       await fetch("/api/preview/switch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -225,7 +236,14 @@ export function AppShell({
       router.refresh();
       return;
     }
-    await authClient.signOut();
+    if (localDevBypass) {
+      await fetch("/api/dev/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    }
+    await authClient.signOut().catch(() => {});
     router.push("/login");
     router.refresh();
   }
@@ -233,6 +251,11 @@ export function AppShell({
   async function handlePreviewSwitch(userId: string) {
     try {
       setSwitching(true);
+      try {
+        sessionStorage.removeItem(`${PREVIEW_SETUP_STORAGE_PREFIX}${userId}`);
+      } catch {
+        // Ignore
+      }
       const res = await fetch("/api/preview/switch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -635,6 +658,19 @@ export function AppShell({
           </div>
         </footer>
       </div>
+
+      {/* Desktop right-dock portal target (used by DocumentEngine comments sidebar) */}
+      <div id="egimu-right-dock" className="hidden md:contents" />
+
+      {/* Post-onboarding device-aware notification & calendar setup modal */}
+      <Suspense fallback={null}>
+        <PostOnboardingSetupModal
+          userId={user.id}
+          calendarToken={user.calendarToken}
+          hasCompletedOnboarding={user.hasCompletedOnboarding}
+          previewMode={previewMode}
+        />
+      </Suspense>
     </div>
   );
 }

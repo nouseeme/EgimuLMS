@@ -62,19 +62,19 @@ export async function createAssignmentAction(input: {
     dueDateUtc: input.dueDateIso ? new Date(input.dueDateIso) : null,
   });
 
-  if (input.type === "CHECKLIST" && input.checklistItems) {
-    for (let i = 0; i < input.checklistItems.length; i++) {
-      await db.insert(checklistItems).values({
+  if (input.type === "CHECKLIST" && input.checklistItems && input.checklistItems.length > 0) {
+    await db.insert(checklistItems).values(
+      input.checklistItems.map((itemTitle, i) => ({
         id: `ci-${crypto.randomUUID().slice(0, 8)}`,
         assignmentId,
-        title: input.checklistItems[i],
+        title: itemTitle,
         orderIndex: i + 1,
-      });
-    }
+      }))
+    );
   }
 
   const mentees = await db
-    .select()
+    .select({ userId: classMembers.userId })
     .from(classMembers)
     .where(
       and(
@@ -82,14 +82,16 @@ export async function createAssignmentAction(input: {
         eq(classMembers.roleInClass, "MENTEE")
       )
     );
-  for (const m of mentees) {
-    await db.insert(notifications).values({
-      id: `notif-${crypto.randomUUID().slice(0, 8)}`,
-      userId: m.userId,
-      title: "Tugas Baru",
-      message: `${user.name} menambahkan "${title}".`,
-      targetUrl: `/classes/${input.classId}/assignments/${assignmentId}`,
-    });
+  if (mentees.length > 0) {
+    await db.insert(notifications).values(
+      mentees.map((m) => ({
+        id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+        userId: m.userId,
+        title: "Tugas Baru",
+        message: `${user.name} menambahkan "${title}".`,
+        targetUrl: `/classes/${input.classId}/assignments/${assignmentId}`,
+      }))
+    );
   }
 
   revalidatePath(`/classes/${input.classId}`);
@@ -107,7 +109,10 @@ export async function saveMenteeSubmissionAction(input: {
   const db = await getDb();
 
   const [existing] = await db
-    .select()
+    .select({
+      id: submissions.id,
+      inlineComments: submissions.inlineComments,
+    })
     .from(submissions)
     .where(
       and(
@@ -164,7 +169,9 @@ export async function saveMenteeSubmissionAction(input: {
     });
   }
 
-  revalidatePath(`/classes/${input.classId}/assignments/${input.assignmentId}`);
+  // Intentionally omit revalidatePath here: the client Tiptap editor already
+  // holds the latest state, and revalidating on every autosave would trigger
+  // a full SSR re-render & re-fetch on Neon.
   return { ok: true as const };
 }
 
@@ -176,7 +183,7 @@ export async function submitWritingAssignmentAction(input: {
   const db = await getDb();
 
   const [existing] = await db
-    .select()
+    .select({ id: submissions.id })
     .from(submissions)
     .where(
       and(
@@ -203,7 +210,7 @@ export async function submitWritingAssignmentAction(input: {
   }
 
   const mentors = await db
-    .select()
+    .select({ userId: classMembers.userId })
     .from(classMembers)
     .where(
       and(
@@ -212,19 +219,21 @@ export async function submitWritingAssignmentAction(input: {
       )
     );
   const [asg] = await db
-    .select()
+    .select({ title: assignments.title })
     .from(assignments)
     .where(eq(assignments.id, input.assignmentId))
     .limit(1);
 
-  for (const m of mentors) {
-    await db.insert(notifications).values({
-      id: `notif-${crypto.randomUUID().slice(0, 8)}`,
-      userId: m.userId,
-      title: "Tugas Siap Direview",
-      message: `${user.name} mengumpulkan "${asg?.title ?? "Tugas"}".`,
-      targetUrl: `/classes/${input.classId}/assignments/${input.assignmentId}?menteeId=${user.id}`,
-    });
+  if (mentors.length > 0) {
+    await db.insert(notifications).values(
+      mentors.map((m) => ({
+        id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+        userId: m.userId,
+        title: "Tugas Siap Direview",
+        message: `${user.name} mengumpulkan "${asg?.title ?? "Tugas"}".`,
+        targetUrl: `/classes/${input.classId}/assignments/${input.assignmentId}?menteeId=${user.id}`,
+      }))
+    );
   }
 
   revalidatePath(`/classes/${input.classId}`);

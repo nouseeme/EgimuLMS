@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb, users } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { isPreviewMode } from "@/lib/env";
+import { isLocalDevAuthBypass, isPreviewMode } from "@/lib/env";
 import { DEMO_USERS } from "@/db/seed";
 import { LoginClient } from "./login-client";
 
@@ -20,8 +20,17 @@ export default async function LoginPage() {
   }
 
   const preview = isPreviewMode();
+  const localDevBypass = isLocalDevAuthBypass();
 
   let needsFirstAdminSetup = false;
+  let localDevUsers: {
+    id: string;
+    name: string;
+    email: string;
+    role: "ADMIN" | "MENTOR" | "MENTEE";
+    hasCompletedOnboarding: boolean;
+  }[] = [];
+
   if (!preview) {
     try {
       const db = await getDb();
@@ -31,6 +40,21 @@ export default async function LoginPage() {
         .where(eq(users.role, "ADMIN"))
         .limit(1);
       needsFirstAdminSetup = existingAdmins.length === 0;
+
+      if (localDevBypass) {
+        const dbUsers = await db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            role: users.role,
+            hasCompletedOnboarding: users.hasCompletedOnboarding,
+          })
+          .from(users)
+          .orderBy(desc(users.createdAt))
+          .limit(20);
+        localDevUsers = dbUsers;
+      }
     } catch {
       needsFirstAdminSetup = false;
     }
@@ -84,6 +108,8 @@ export default async function LoginPage() {
   return (
     <LoginClient
       previewMode={preview}
+      localDevBypass={localDevBypass}
+      localDevUsers={localDevUsers}
       needsFirstAdminSetup={needsFirstAdminSetup}
       previewAccounts={previewAccounts}
     />

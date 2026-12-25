@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { JSONContent } from "@tiptap/react";
 import { ChevronRight, Send } from "lucide-react";
@@ -61,6 +61,7 @@ export function WritingWorkspaceClient({
     initialStatus === "DRAFT"
   );
   const [isPending, startTransition] = useTransition();
+  const flushSaveRef = useRef<(() => Promise<void>) | null>(null);
 
   async function handleMenteeSave(
     contentDoc: JSONContent,
@@ -76,6 +77,7 @@ export function WritingWorkspaceClient({
 
   function handleMenteeSubmit() {
     startTransition(async () => {
+      await flushSaveRef.current?.();
       await submitWritingAssignmentAction({ classId, assignmentId });
       toast.success("Dikumpulkan untuk direview.");
       router.refresh();
@@ -228,6 +230,7 @@ export function WritingWorkspaceClient({
         currentUser={user}
         onSaveDocument={!isStaff ? handleMenteeSave : undefined}
         onSaveComments={isStaff ? handleMentorSaveComments : undefined}
+        flushSaveRef={!isStaff ? flushSaveRef : undefined}
       />
     </div>
   );

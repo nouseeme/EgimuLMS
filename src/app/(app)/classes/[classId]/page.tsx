@@ -45,21 +45,47 @@ export default async function ClassDetailPage({
 
   const [members, sessions, allUsers, allMenteeProfiles, matLinks, classAsgs] =
     await Promise.all([
-      db.select().from(classMembers).where(eq(classMembers.classId, classId)),
       db
-        .select()
+        .select({
+          userId: classMembers.userId,
+          roleInClass: classMembers.roleInClass,
+        })
+        .from(classMembers)
+        .where(eq(classMembers.classId, classId)),
+      db
+        .select({
+          id: classSessions.id,
+          title: classSessions.title,
+          mentorId: classSessions.mentorId,
+          totalHours: classSessions.totalHours,
+          status: classSessions.status,
+        })
         .from(classSessions)
         .where(eq(classSessions.classId, classId))
         .orderBy(desc(classSessions.createdAt)),
-      db.select().from(users),
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          image: users.image,
+        })
+        .from(users),
       db.select().from(menteeProfiles),
       db
-        .select()
+        .select({
+          materialId: classMaterials.materialId,
+        })
         .from(classMaterials)
         .where(eq(classMaterials.classId, classId))
         .orderBy(asc(classMaterials.orderIndex)),
       db
-        .select()
+        .select({
+          id: assignments.id,
+          type: assignments.type,
+          title: assignments.title,
+          description: assignments.description,
+        })
         .from(assignments)
         .where(eq(assignments.classId, classId))
         .orderBy(desc(assignments.createdAt)),
@@ -78,17 +104,35 @@ export default async function ClassDetailPage({
           .orderBy(asc(sessionSlots.hourIndex))
       : [],
     matIds.length > 0
-      ? db.select().from(materials).where(inArray(materials.id, matIds))
+      ? db
+          .select({
+            id: materials.id,
+            type: materials.type,
+            title: materials.title,
+            authorId: materials.authorId,
+            tags: materials.tags,
+            youtubeVideoId: materials.youtubeVideoId,
+            isShared: materials.isShared,
+          })
+          .from(materials)
+          .where(inArray(materials.id, matIds))
       : [],
     asgIds.length > 0
       ? db
-          .select()
+          .select({
+            assignmentId: submissions.assignmentId,
+            menteeId: submissions.menteeId,
+            status: submissions.status,
+          })
           .from(submissions)
           .where(inArray(submissions.assignmentId, asgIds))
       : [],
     asgIds.length > 0
       ? db
-          .select()
+          .select({
+            id: checklistItems.id,
+            assignmentId: checklistItems.assignmentId,
+          })
           .from(checklistItems)
           .where(inArray(checklistItems.assignmentId, asgIds))
       : [],
@@ -122,24 +166,47 @@ export default async function ClassDetailPage({
     attendanceBySlot.set(row.slotId, existing);
   }
 
-  const sessionDTOs: ClassSessionDTO[] = sessions.map((s) => ({
-    id: s.id,
-    title: s.title,
-    mentorName: userMap.get(s.mentorId)?.name ?? "—",
-    totalHours: s.totalHours,
-    status: s.status,
-    slots: slots
-      .filter((sl) => sl.sessionId === s.id)
-      .map((sl) => ({
-        id: sl.id,
-        hourIndex: sl.hourIndex,
-        startTimeUtc: sl.startTimeUtc.toISOString(),
-        endTimeUtc: sl.endTimeUtc.toISOString(),
-        breakEndUtc: sl.breakEndUtc.toISOString(),
-        meetLink: sl.meetLink,
-        attendance: attendanceBySlot.get(sl.id) ?? {},
-      })),
-  }));
+  const nowMs = Date.now();
+  const sessionDTOs: ClassSessionDTO[] = sessions
+    .map((s) => ({
+      id: s.id,
+      title: s.title,
+      mentorName: userMap.get(s.mentorId)?.name ?? "—",
+      totalHours: s.totalHours,
+      status: s.status,
+      slots: slots
+        .filter((sl) => sl.sessionId === s.id)
+        .map((sl) => ({
+          id: sl.id,
+          hourIndex: sl.hourIndex,
+          startTimeUtc: sl.startTimeUtc.toISOString(),
+          endTimeUtc: sl.endTimeUtc.toISOString(),
+          breakEndUtc: sl.breakEndUtc.toISOString(),
+          meetLink: sl.meetLink,
+          attendance: attendanceBySlot.get(sl.id) ?? {},
+        })),
+    }))
+    .sort((a, b) => {
+      const aDone = a.status === "COMPLETED";
+      const bDone = b.status === "COMPLETED";
+      if (aDone !== bDone) return aDone ? 1 : -1;
+
+      const aTime = a.slots[0]
+        ? new Date(a.slots[0].startTimeUtc).getTime()
+        : 0;
+      const bTime = b.slots[0]
+        ? new Date(b.slots[0].startTimeUtc).getTime()
+        : 0;
+
+      if (aDone && bDone) {
+        return bTime - aTime; // Completed: newest first
+      }
+      // Active: nearest to now (maju-mundur)
+      const aDiff = Math.abs(aTime - nowMs);
+      const bDiff = Math.abs(bTime - nowMs);
+      if (aDiff !== bDiff) return aDiff - bDiff;
+      return aTime - bTime;
+    });
 
   const materialDTOs: ClassMaterialDTO[] = matLinks
     .map((l) => matMap.get(l.materialId))

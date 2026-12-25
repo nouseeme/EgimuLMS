@@ -91,7 +91,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": 'inline; filename="egimu-lms.ics"',
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, s-maxage=7200, stale-while-revalidate=600",
     },
   });
 }

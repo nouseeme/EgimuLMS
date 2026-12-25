@@ -59,7 +59,7 @@ export async function createMaterialAction(input: {
   });
 
   const mentees = await db
-    .select()
+    .select({ userId: classMembers.userId })
     .from(classMembers)
     .where(
       and(
@@ -67,14 +67,16 @@ export async function createMaterialAction(input: {
         eq(classMembers.roleInClass, "MENTEE")
       )
     );
-  for (const m of mentees) {
-    await db.insert(notifications).values({
-      id: `notif-${crypto.randomUUID().slice(0, 8)}`,
-      userId: m.userId,
-      title: input.type === "VIDEO" ? "Video Baru" : "Materi Baru",
-      message: `${user.name} membagikan "${title}".`,
-      targetUrl: `/classes/${input.classId}/materials/${materialId}`,
-    });
+  if (mentees.length > 0) {
+    await db.insert(notifications).values(
+      mentees.map((m) => ({
+        id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+        userId: m.userId,
+        title: input.type === "VIDEO" ? "Video Baru" : "Materi Baru",
+        message: `${user.name} membagikan "${title}".`,
+        targetUrl: `/classes/${input.classId}/materials/${materialId}`,
+      }))
+    );
   }
 
   revalidatePath(`/classes/${input.classId}`);
