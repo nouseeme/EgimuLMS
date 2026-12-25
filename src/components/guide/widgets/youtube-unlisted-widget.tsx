@@ -19,16 +19,16 @@ type UploadPlatform = "laptop" | "phone";
 
 const UPLOAD_STEPS: Record<UploadPlatform, string[]> = {
   laptop: [
-    "Buka studio.youtube.com lalu login pakai akun Google kamu.",
-    "Klik tombol Create (Buat) di kanan atas → Upload videos → pilih file rekamanmu.",
-    "Tulis judul yang gampang dikenali (misalnya: Sesi 3 — Bedah LoI), lalu klik Next terus sampai bagian Visibility.",
-    "Pilih Unlisted (Tidak Publik), lalu klik Save. Salin link video yang muncul.",
+    "Buka studio.youtube.com dan masuk dengan akun Google kamu.",
+    "Klik tombol Create (Buat) di kanan atas → Upload videos → pilih file rekaman.",
+    "Isi judul video yang jelas (misalnya: Sesi 3 — Bedah LoI), lalu klik Next hingga tahap Visibility.",
+    "Pilih Unlisted (Tidak Publik), lalu klik Save dan salin tautan video yang muncul.",
   ],
   phone: [
-    "Buka aplikasi YouTube di HP, ketuk tombol '+' di bawah → Upload a video.",
-    "Pilih video dari galeri, lalu beri judul.",
-    "Ketuk bagian Visibility → ganti dari Public ke Unlisted (Tidak Publik).",
-    "Ketuk Upload. Kalau sudah selesai, buka videonya → ketuk Share → Copy link.",
+    "Buka aplikasi YouTube di HP, ketuk tombol '+' di bagian bawah → Upload a video.",
+    "Pilih video dari galeri, lalu isi judul video.",
+    "Ketuk bagian Visibility → ubah dari Public menjadi Unlisted (Tidak Publik).",
+    "Ketuk Upload. Setelah selesai, buka videonya → ketuk Share → Copy link.",
   ],
 };
 
@@ -49,7 +49,7 @@ export function YouTubeUnlistedWidget() {
             Public (Publik)
           </div>
           <p className="text-[12px] text-muted-foreground leading-snug">
-            Bisa dicari siapa saja di YouTube. Kurang pas buat rekaman kelas tertutup.
+            Muncul di pencarian YouTube untuk semua orang. Kurang sesuai untuk rekaman kelas tertutup.
           </p>
         </div>
 
@@ -59,10 +59,10 @@ export function YouTubeUnlistedWidget() {
               <EyeOff className="h-3.5 w-3.5" strokeWidth={1.8} />
               Unlisted
             </span>
-            <Badge tone="green">Pilih ini</Badge>
+            <Badge tone="green">Disarankan</Badge>
           </div>
           <p className="text-[12px] text-[var(--badge-green-fg)]/90 leading-snug">
-            Tidak muncul di pencarian YouTube, tapi tetap bisa diputar di kelas.
+            Tidak muncul di pencarian YouTube, namun tetap dapat diputar di ruang kelas.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export function YouTubeUnlistedWidget() {
             Private (Pribadi)
           </div>
           <p className="text-[12px] text-muted-foreground leading-snug">
-            Jangan pakai ini—peserta tidak bakal bisa memutar videonya di kelas.
+            Hindari pilihan ini karena peserta tidak akan dapat memutar videonya di portal.
           </p>
         </div>
       </div>
@@ -81,13 +81,13 @@ export function YouTubeUnlistedWidget() {
       <div className="space-y-3">
         <div
           role="tablist"
-          aria-label="Pilih cara unggah YouTube"
+          aria-label="Pilih cara mengunggah di YouTube"
           className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-secondary p-0.5"
         >
           {(
             [
-              { id: "laptop", label: "Lewat Laptop", icon: Laptop },
-              { id: "phone", label: "Lewat HP", icon: Smartphone },
+              { id: "laptop", label: "Melalui Laptop", icon: Laptop },
+              { id: "phone", label: "Melalui HP", icon: Smartphone },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -132,7 +132,7 @@ export function YouTubeUnlistedWidget() {
       <div className="rounded-[var(--radius)] border border-border bg-secondary/30 p-3.5 space-y-2.5">
         <label className="block space-y-1.5">
           <span className="block text-[12px] font-medium text-foreground">
-            Mau coba cek link YouTube-mu dulu? Tempel di sini:
+            Periksa tautan YouTube sebelum ditempel ke kelas (opsional):
           </span>
           <Input
             type="url"
@@ -154,7 +154,7 @@ export function YouTubeUnlistedWidget() {
             <div className="min-w-0 space-y-0.5">
               <p className="text-[12.5px] font-medium text-[var(--badge-green-fg)] flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                Link-nya terbaca dan siap ditempel ke kelas
+                Tautan valid dan siap digunakan di ruang kelas
               </p>
               <p className="text-[11.5px] font-mono text-[var(--badge-green-fg)]/80 truncate">
                 ID Video: {parsedId}
@@ -166,8 +166,8 @@ export function YouTubeUnlistedWidget() {
         {trimmed && !parsedId && (
           <p className="text-[12px] text-[var(--badge-red-fg)] flex items-center gap-1.5">
             <XCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-            Link ini belum dikenali. Coba salin ulang langsung dari tombol Share
-            di YouTube.
+            Format tautan belum dikenali. Pastikan kamu menyalinnya langsung
+            dari tombol Share YouTube.
           </p>
         )}
       </div>

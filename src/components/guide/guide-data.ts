@@ -1,7 +1,10 @@
 import type { DetailedOS } from "@/lib/device";
 import type { UserRole } from "@/db/schema";
 
-export type GuideWidgetId = "youtube-unlisted";
+export type GuideWidgetId =
+  | "youtube-unlisted"
+  | "review-flow-mentee"
+  | "review-flow-mentor";
 
 export interface OverviewCard {
   id: string;
@@ -56,9 +59,9 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 
 const YOUTUBE_UNLISTED_MODULE: GuideModule = {
   id: "youtube-unlisted",
-  title: "Cara unggah rekaman kelas ke YouTube (Unlisted)",
+  title: "Cara mengunggah video Unlisted di YouTube",
   summary:
-    "Supaya rekaman kelas bisa ditonton mentee di sini, tapi tidak muncul kalau dicari orang luar di YouTube.",
+    "Agar rekaman kelas dapat diputar di ruang kelas tanpa muncul di pencarian umum YouTube.",
   keywords: [
     "youtube",
     "unlisted",
@@ -72,14 +75,14 @@ const YOUTUBE_UNLISTED_MODULE: GuideModule = {
   ],
   steps: [
     {
-      title: "Pilih Unlisted (Tidak Publik) saat mengunggah",
+      title: "Pilih pengaturan Unlisted (Tidak Publik)",
       detail:
-        "Jangan pilih Private (Pribadi) karena nanti videonya tidak bisa diputar di kelas. Pilih Unlisted supaya aman tapi tetap bisa ditonton peserta.",
+        "Hindari memilih Private (Pribadi) karena video tidak akan bisa diputar di ruang kelas. Pilih Unlisted agar aman dari pencarian umum namun tetap dapat ditonton peserta.",
     },
     {
-      title: "Tempel link videonya ke kelas",
+      title: "Tempel tautan video ke ruang kelas",
       detail:
-        "Buka Ruang Kelas → tab Video → tambah baru, lalu tempel link YouTube-nya di kolom yang tersedia.",
+        "Buka Ruang Kelas → tab Video → tambah baru, lalu tempel tautan YouTube pada kolom yang tersedia.",
     },
   ],
   widget: "youtube-unlisted",
@@ -88,23 +91,23 @@ const YOUTUBE_UNLISTED_MODULE: GuideModule = {
 const COMMON_DEVICE_FAQS: TroubleshootingItem[] = [
   {
     id: "faq-ios-notif",
-    question: "Kenapa notifikasi nggak masuk di iPhone?",
+    question: "Mengapa notifikasi tidak masuk di iPhone?",
     answer:
-      "Di iPhone, kamu memang harus menaruh EgimuLMS di layar utama (Home Screen) dulu lewat Safari (Share → Add to Home Screen). Setelah itu, buka aplikasinya dari ikon layar utama dan nyalakan notifikasi dari sana.",
+      "Di iPhone, Safari mengharuskan EgimuLMS ditambahkan ke Home Screen terlebih dahulu agar notifikasi dapat berjalan. Buka lms.egimu.com di Safari → ketuk Share → pilih Add to Home Screen → lalu buka aplikasi dari ikon di Home Screen dan aktifkan notifikasi.",
     keywords: ["iphone", "ios", "safari", "notifikasi", "home screen"],
   },
   {
     id: "faq-brave-notif",
-    question: "Notifikasi gagal menyala di browser Brave?",
+    question: "Notifikasi gagal diaktifkan di browser Brave?",
     answer:
-      "Di Brave, fitur notifikasi memang dimatikan dari sananya. Buka Settings Brave → Privacy and security → nyalakan 'Use Google services for push messaging', muat ulang halaman, lalu coba lagi.",
+      "Di Brave, layanan notifikasi dinonaktifkan secara bawaan. Buka Settings Brave → Privacy and security → aktifkan 'Use Google services for push messaging', muat ulang halaman, lalu coba aktifkan kembali.",
     keywords: ["brave", "notifikasi", "gagal"],
   },
   {
     id: "faq-calendar-delay",
     question: "Jadwal baru belum langsung muncul di kalender HP?",
     answer:
-      "Aplikasi seperti Google Calendar atau Apple Calendar biasanya butuh waktu sebentar sampai beberapa jam untuk memperbarui jadwal dari link. Kalau mau lihat jadwal paling baru saat itu juga, langsung cek menu Kalender di EgimuLMS saja.",
+      "Google Calendar dan Apple Calendar memperbarui jadwal dari tautan secara berkala, sehingga kadang memerlukan waktu beberapa menit hingga beberapa jam. Untuk melihat jadwal paling baru secara langsung, cek menu Kalender di EgimuLMS.",
     keywords: ["kalender", "calendar", "belum muncul", "telat"],
   },
 ];
@@ -112,43 +115,43 @@ const COMMON_DEVICE_FAQS: TroubleshootingItem[] = [
 export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
   MENTEE: {
     intro:
-      "Baru pertama kali pakai EgimuLMS? Tenang, semua cara belajar, kumpulkan tugas, sampai atur notifikasi di HP ada di sini.",
+      "Di halaman ini tersedia panduan singkat untuk mengikuti kelas, mengerjakan tugas, meminta review mentor, serta mengatur notifikasi dan kalender.",
     overview: [
       {
         id: "ov-dashboard",
         title: "Dashboard",
         description:
-          "Halaman depanmu. Di sini kamu bisa langsung lihat kelas hari ini, tugas yang belum beres, dan jadwal terdekat.",
+          "Halaman utama untuk melihat kelas hari ini, daftar tugas yang belum selesai, dan jadwal terdekat.",
         href: "/dashboard",
       },
       {
         id: "ov-classes",
         title: "Ruang Kelas",
         description:
-          "Tempat khusus buat kelasmu sendiri. Isinya jadwal & link Google Meet, materi kelas, rekaman video, tugas, dan daftar teman sekelas.",
+          "Halaman khusus kelasmu. Berisi jadwal dan tautan Google Meet, materi kelas, rekaman video, tugas, serta daftar teman sekelas.",
         href: "/classes",
       },
       {
         id: "ov-library",
         title: "Resource Library",
         description:
-          "Beda sama Ruang Kelas, di sini isinya materi umum yang bisa dibuka semua peserta—seperti panduan berkas dan contoh esai.",
+          "Berbeda dari Ruang Kelas, halaman ini berisi materi umum yang dapat diakses semua peserta—seperti panduan pendaftaran dan contoh esai.",
         href: "/library",
       },
       {
         id: "ov-calendar",
         title: "Kalender",
         description:
-          "Lihat semua jadwal kelasmu dalam satu kalender, dan masukkan ke kalender HP atau laptop biar tidak kelewat.",
+          "Menampilkan seluruh jadwal kelasmu dan menyediakan tautan untuk menyambungkannya ke kalender HP atau laptop.",
         href: "/calendar",
       },
     ],
     guides: [
       {
         id: "mentee-writing-review",
-        title: "Cara mengerjakan tugas menulis (LoI / esai motivasi) & minta review mentor",
+        title: "Mengerjakan tugas menulis (LoI / esai) & meminta review mentor",
         summary:
-          "Tulis langsung di sini, klik kumpulkan kalau sudah siap diperiksa, lalu perbaiki bagian yang diberi catatan mentor.",
+          "Tulis draf langsung di portal, kumpulkan saat siap diperiksa, lalu perbaiki bagian yang diberi catatan oleh mentor.",
         keywords: [
           "tugas",
           "menulis",
@@ -170,46 +173,47 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           {
             title: "Buka tugas dari Dashboard atau Ruang Kelas → tab Tugas",
             detail:
-              "Di bagian atas halaman ada tombol Instruksi Tugas kalau kamu mau baca arahan dari mentor. Kalau mentor menyiapkan template, isinya sudah langsung muncul di halaman tulismu.",
+              "Buka bagian Instruksi Tugas di atas halaman jika ingin membaca arahan mentor. Apabila mentor menyediakan template, isinya akan langsung tampil di halaman tulismu.",
           },
           {
-            title: "Ketik seperti biasa, tidak perlu cari tombol simpan",
+            title: "Tulis draf seperti biasa (tersimpan otomatis)",
             detail:
-              "Setiap kali kamu berhenti mengetik, tulisanmu langsung tersimpan sendiri. Selama belum dikirim ke mentor, statusnya masih Draft.",
+              "Setiap perubahan tersimpan otomatis tanpa perlu menekan tombol simpan. Selama belum dikirim, status tugasmu masih Draft.",
           },
           {
-            title: "Klik 'Kumpulkan untuk Review' kalau sudah siap diperiksa",
+            title: "Klik 'Kumpulkan untuk Review' jika sudah siap diperiksa",
             detail:
-              "Tombolnya ada di kanan atas. Begitu diklik, statusmu berubah jadi Dikumpulkan dan mentor bakal dapat kabar kalau tulisanmu siap dicek.",
+              "Tombol ini berada di kanan atas. Setelah diklik, status berubah menjadi Dikumpulkan dan mentor akan menerima pemberitahuan.",
           },
           {
-            title: "Baca catatan mentor, perbaiki, lalu kirim ulang",
+            title: "Perbaiki bagian yang disorot kuning, lalu kirim ulang",
             detail:
-              "Kalau mentor memberi masukan, statusnya berubah jadi Perlu Revisi dan kalimat yang dikomentari bakal berwarna kuning. Klik bagian kuning itu buat baca catatannya. Setelah diperbaiki, klik Kirim Pembaruan sampai nanti statusnya Disetujui.",
+              "Jika mentor memberi catatan, status berubah menjadi Perlu Revisi dan kalimat terkait akan disorot kuning. Klik sorotan kuning untuk membaca catatan, perbaiki tulisanmu, lalu klik Kirim Pembaruan hingga statusnya Disetujui.",
           },
         ],
-        tip: "Catatan mentor memang tidak bisa kamu hapus atau tandai selesai sendiri—biarkan saja setelah diperbaiki supaya mentor gampang mengecek ulang.",
+        tip: "Hanya mentor yang dapat menandai catatan sebagai selesai (Done). Biarkan komentar yang sudah kamu perbaiki agar mentor mudah memeriksa ulang.",
         action: {
           label: "Lihat Tugas di Dashboard",
           href: "/dashboard",
         },
+        widget: "review-flow-mentee",
       },
       {
         id: "mentee-checklist",
-        title: "Cara mengisi checklist berkas",
+        title: "Mengisi tugas checklist",
         summary:
-          "Centang berkas yang sudah kamu siapkan supaya progresmu rapi dan gampang dipantau.",
-        keywords: ["checklist", "berkas", "dokumen", "tugas", "centang"],
+          "Tandai poin yang sudah selesai agar progresmu tertata rapi dan mudah dipantau.",
+        keywords: ["checklist", "daftar", "poin", "tugas", "centang"],
         steps: [
           {
             title: "Buka tugas Checklist di Ruang Kelas → tab Tugas",
             detail:
-              "Semua berkas atau langkah yang perlu kamu siapkan sudah disusun berurutan di sana.",
+              "Seluruh poin atau langkah yang perlu kamu kerjakan tersusun berurutan di halaman tersebut.",
           },
           {
-            title: "Klik kotak di samping berkas yang sudah beres",
+            title: "Klik kotak di sebelah kiri poin yang sudah selesai",
             detail:
-              "Centangnya langsung tersimpan. Di sebelah kanan tiap baris, kamu juga bisa lihat berapa teman sekelas yang sudah menyelesaikan berkas yang sama.",
+              "Tanda centang langsung tersimpan. Di sisi kanan setiap baris, kamu juga dapat melihat berapa teman sekelas yang sudah menyelesaikan poin yang sama.",
           },
         ],
         action: {
@@ -219,9 +223,9 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       },
       {
         id: "mentee-class-meet",
-        title: "Cara ikut kelas live & nonton ulang rekaman",
+        title: "Mengikuti kelas live & menonton rekaman",
         summary:
-          "Di mana cari link Google Meet saat kelas mulai, cara pindah link kalau lebih dari 1 jam, dan tempat rekaman kelas.",
+          "Cara mengakses tautan Google Meet saat kelas berlangsung, berpindah tautan pada sesi multi-jam, dan membuka rekaman kelas.",
         keywords: [
           "kelas",
           "live",
@@ -231,23 +235,22 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           "absensi",
           "video",
           "rekaman",
-          "jeda",
         ],
         steps: [
           {
-            title: "Klik tombol Google Meet dari Dashboard atau tab Sesi & Absensi",
+            title: "Masuk melalui banner di Dashboard atau tab Sesi & Absensi",
             detail:
-              "Kalau kelas sedang berjalan atau mau mulai hari ini, tombol masuk Meet langsung muncul paling atas di Dashboard. Di tab Sesi & Absensi kamu juga bisa cek daftar kehadiranmu.",
+              "Saat kelas berlangsung atau akan dimulai hari ini, tombol Google Meet langsung tampil di bagian atas Dashboard. Riwayat kehadiranmu juga dapat dilihat di tab Sesi & Absensi.",
           },
           {
-            title: "Pindah link Meet di jeda 15 menit (kalau kelas lebih dari 1 jam)",
+            title: "Pindah tautan Meet jika sesi berlangsung lebih dari 1 jam",
             detail:
-              "Setiap 1 jam kelas terdiri dari 45 menit belajar dan 15 menit jeda. Kalau kelasnya 2 jam, keluar dulu dari Meet pertama saat jeda, lalu klik link Jam ke-2.",
+              "Apabila satu sesi memiliki lebih dari 1 jam, tiap jam memiliki tautan Google Meet masing-masing. Saat berganti jam, keluar dari ruang sebelumnya lalu klik tautan jam berikutnya.",
           },
           {
-            title: "Cari rekaman kelas di tab Video",
+            title: "Tonton ulang rekaman di tab Video",
             detail:
-              "Kalau mau mengulang pelajaran atau sempat berhalangan hadir, semua rekaman kelas dikumpulkan di Ruang Kelas → tab Video.",
+              "Seluruh rekaman kelas dikumpulkan di Ruang Kelas → tab Video, sedangkan materi bacaan khusus kelas berada di tab Materi.",
           },
         ],
         action: {
@@ -257,9 +260,9 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       },
       {
         id: "mentee-qa-library",
-        title: "Cara bertanya ke mentor & cari materi di Resource Library",
+        title: "Bertanya ke mentor & mencari materi di Resource Library",
         summary:
-          "Tanya langsung di bawah materi atau cari bahan belajar umum untuk semua kelas.",
+          "Gunakan kolom diskusi di bawah materi atau cari bahan belajar umum untuk semua kelas.",
         keywords: [
           "tanya",
           "diskusi",
@@ -273,14 +276,14 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
         ],
         steps: [
           {
-            title: "Tulis pertanyaan di kolom komentar bawah Materi, Video, atau Checklist",
+            title: "Tulis pertanyaan di bawah Materi, Video, atau Checklist",
             detail:
-              "Kalau mau membalas komentar seseorang, klik Balas biar namanya langsung kesebut (@nama). Jawaban dari mentor ada tanda Mentor-nya.",
+              "Setiap halaman materi dan checklist dilengkapi kolom komentar. Klik Balas untuk membalas komentar tertentu dengan @nama secara otomatis. Jawaban dari mentor ditandai label Mentor.",
           },
           {
             title: "Cari materi umum di menu Resource Library",
             detail:
-              "Kalau kamu cari panduan berkas, contoh esai, atau materi yang berlaku buat semua kelas, buka Resource Library di menu sebelah kiri. Kamu bisa ketik di kotak cari atau pilih tag seperti YTB atau TDV.",
+              "Untuk mencari panduan pendaftaran, contoh esai, atau materi lintas kelas, buka Resource Library di menu samping. Gunakan kolom pencarian atau filter tag seperti YTB dan TDV.",
           },
         ],
         action: {
@@ -293,16 +296,16 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       ...COMMON_DEVICE_FAQS,
       {
         id: "faq-mentee-video",
-        question: "Videonya muncul tulisan 'Video tidak tersedia'?",
+        question: "Video menampilkan tulisan 'Video tidak tersedia'?",
         answer:
-          "Kabari saja mentor atau admin kelasmu supaya mereka ubah pengaturan video YouTube-nya jadi Unlisted.",
-        keywords: ["youtube", "video", "tidak tersedia", "error", "gabisa diputar"],
+          "Hubungi mentor atau admin kelasmu agar mereka mengubah pengaturan video YouTube tersebut menjadi Unlisted.",
+        keywords: ["youtube", "video", "tidak tersedia", "error"],
       },
       {
         id: "faq-mentee-login",
-        question: "Kok tidak bisa login pakai akun Google?",
+        question: "Tidak dapat masuk menggunakan akun Google?",
         answer:
-          "Cek lagi apakah akun Gmail yang kamu pilih sama persis dengan yang kamu daftarkan ke program. Kalau masih ditolak, kabari Admin supaya emailmu dicek.",
+          "Pastikan alamat Gmail yang dipilih sama persis dengan yang didaftarkan ke program. Jika tetap ditolak, hubungi Admin agar emailmu diperiksa di daftar peserta.",
         keywords: ["login", "masuk", "google", "ditolak", "email"],
       },
     ],
@@ -310,43 +313,84 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
 
   MENTOR: {
     intro:
-      "Ini panduan singkat buat bikin sesi dan absensi, periksa tulisan mentee, unggah rekaman video, serta atur notifikasi di perangkatmu.",
+      "Panduan singkat untuk membuat sesi dan absensi, memeriksa tulisan mentee, mengunggah materi atau video, serta mengatur notifikasi dan kalender.",
     overview: [
       {
         id: "ov-mentor-dashboard",
         title: "Dashboard",
         description:
-          "Tempat cepat buat lihat jadwal ngajar terdekat, daftar tulisan mentee yang nunggu diperiksa, dan total jam mengajarmu.",
+          "Menampilkan jadwal mengajar terdekat, daftar tulisan mentee yang menunggu diperiksa, dan ringkasan jam mengajarmu.",
         href: "/dashboard",
       },
       {
         id: "ov-mentor-classes",
         title: "Ruang Kelas",
         description:
-          "Semua urusan kelasmu ada di sini: bikin sesi & isi absensi, tambah materi/video, buat tugas, dan cek profil tiap mentee.",
+          "Tempat mengelola sesi dan absensi, menambah materi atau video, membuat tugas, serta melihat profil mentee di kelasmu.",
         href: "/classes",
       },
       {
         id: "ov-mentor-library",
         title: "Resource Library",
         description:
-          "Kumpulan materi bersama untuk semua kelas. Materi yang kamu tandai 'Bagikan' bakal muncul di sini dan bisa dipakai lagi di kelas lain.",
+          "Kumpulan materi bersama lintas kelas. Materi yang ditandai 'Bagikan' akan muncul di sini dan dapat digunakan kembali di kelas lain.",
         href: "/library",
       },
       {
         id: "ov-mentor-calendar",
         title: "Kalender",
         description:
-          "Lihat semua jadwal ngajarmu dari berbagai kelas, lalu masukkan ke Google Calendar atau Apple Calendar.",
+          "Menampilkan seluruh jadwal mengajar dari semua kelasmu dan dapat disambungkan ke Google Calendar atau Apple Calendar.",
         href: "/calendar",
       },
     ],
     guides: [
       {
-        id: "mentor-session-attendance",
-        title: "Cara buat sesi, isi absensi & kunci jam mengajar",
+        id: "mentor-review-loi",
+        title: "Memeriksa (review) tulisan LoI mentee",
         summary:
-          "Bikin jadwal pertemuan, klik kehadiran mentee saat kelas jalan, lalu tandai selesai supaya jam mengajarmu tercatat.",
+          "Beri catatan langsung pada kalimat mentee, lihat profil akademiknya di halaman yang sama, lalu perbarui status review.",
+        keywords: [
+          "review",
+          "loi",
+          "esai",
+          "komentar",
+          "highlight",
+          "revisi",
+          "disetujui",
+          "approved",
+          "done",
+          "profil mentee",
+        ],
+        steps: [
+          {
+            title: "Buka tulisan berstatus Dikumpulkan",
+            detail:
+              "Daftar tulisan yang siap diperiksa tampil di Dashboard atau di Ruang Kelas → tab Tugas. Kamu dapat berpindah antar-mentee melalui pilihan nama di kiri atas.",
+          },
+          {
+            title: "Blok kalimat yang ingin dikomentari, lalu klik ikon komentar",
+            detail:
+              "Tulis masukanmu di kolom komentar. Meskipun mentee kemudian mengubah atau menghapus kalimat tersebut, kutipan aslinya tetap tersimpan di panel komentar.",
+          },
+          {
+            title: "Cek profil mentee & ubah status di kanan atas",
+            detail:
+              "Kartu profil mentee (jurusan, nilai, kampus tujuan) dapat dibuka langsung di atas dokumen. Klik Done jika satu catatan sudah selesai diperbaiki, lalu ubah status ke Perlu Revisi atau Disetujui.",
+          },
+        ],
+        tip: "Mengubah status menjadi Perlu Revisi atau Disetujui akan otomatis mengirim pemberitahuan ke mentee.",
+        action: {
+          label: "Buka Dashboard",
+          href: "/dashboard",
+        },
+        widget: "review-flow-mentor",
+      },
+      {
+        id: "mentor-session-attendance",
+        title: "Membuat sesi, mengisi absensi & mengunci jam mengajar",
+        summary:
+          "Jadwalkan sesi pertemuan, catat kehadiran mentee yang tersimpan otomatis, lalu tandai sesi selesai agar jam mengajarmu tercatat.",
         keywords: [
           "sesi",
           "jadwal",
@@ -365,70 +409,30 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           {
             title: "Buat sesi baru di Ruang Kelas → tab Sesi & Absensi",
             detail:
-              "Isi judul sesi, tanggal, jam mulai, dan link Google Meet untuk tiap jam (1 jam = 45 menit belajar + 15 menit jeda).",
+              "Isi judul sesi, tanggal, jam mulai, dan tautan Google Meet untuk setiap jam yang dibutuhkan.",
           },
           {
-            title: "Klik status kehadiran mentee saat kelas berjalan",
+            title: "Catat kehadiran mentee saat kelas berlangsung",
             detail:
-              "Buka daftar mentee di tiap jam lalu pilih Hadir, Telat, Izin, atau Alpha—atau klik Tandai Semua Hadir. Perubahan langsung tersimpan sendiri setelah 1 detik.",
+              "Buka daftar mentee di tiap jam lalu pilih Hadir, Telat, Izin, atau Alpha—atau gunakan tombol Tandai Semua Hadir. Perubahan tersimpan otomatis setelah 1 detik.",
           },
           {
-            title: "Klik 'Selesaikan Sesi' kalau kelas sudah beres",
+            title: "Klik 'Selesaikan Sesi' setelah kelas berakhir",
             detail:
-              "Ini buat mengunci hitungan jam mengajarmu agar masuk ke catatan Admin. Kalau nanti ada mentee yang baru masuk belakangan, absensinya masih tetap bisa kamu ubah.",
+              "Tindakan ini mengunci jumlah jam mengajarmu untuk pencatatan Admin. Status kehadiran mentee tetap dapat kamu koreksi apabila diperlukan.",
           },
         ],
-        tip: "Kalau kamu menggantikan sesi mentor lain, kabari Admin supaya mentor di sesi tersebut dialihkan ke namamu dan jam mengajarnya ikut tercatat.",
+        tip: "Jika kamu menggantikan sesi mentor lain, beri tahu Admin agar mentor pada sesi tersebut dialihkan ke namamu sehingga jam mengajarnya ikut tercatat.",
         action: {
           label: "Buka Ruang Kelas",
           href: "/classes",
         },
       },
       {
-        id: "mentor-review-loi",
-        title: "Cara periksa (review) tulisan LoI mentee",
-        summary:
-          "Blok kalimat untuk beri catatan langsung, lihat profil mentee di halaman yang sama, lalu ubah statusnya.",
-        keywords: [
-          "review",
-          "loi",
-          "esai",
-          "komentar",
-          "highlight",
-          "revisi",
-          "disetujui",
-          "approved",
-          "done",
-          "profil mentee",
-        ],
-        steps: [
-          {
-            title: "Buka tulisan yang statusnya Dikumpulkan",
-            detail:
-              "Daftar tulisan yang menunggu diperiksa ada di Dashboard atau di Ruang Kelas → tab Tugas. Kamu bisa pindah dari satu mentee ke mentee lain lewat pilihan nama di kiri atas.",
-          },
-          {
-            title: "Blok kalimat yang mau dikomentari lalu klik ikon komentar",
-            detail:
-              "Tulis masukanmu di sana. Kalaupun mentee nanti mengubah atau menghapus kalimat itu, kutipan aslinya tetap tersimpan supaya kamu nggak lupa konteksnya.",
-          },
-          {
-            title: "Cek profil mentee & ubah status di kanan atas",
-            detail:
-              "Di atas dokumen ada kartu profil mentee (jurusan, nilai, kampus tujuan) biar kamu tidak perlu bolak-balik tab. Klik Done kalau satu catatan sudah diperbaiki, lalu ganti status ke Perlu Revisi atau Disetujui.",
-          },
-        ],
-        tip: "Begitu status diubah ke Perlu Revisi atau Disetujui, mentee langsung mendapat notifikasi.",
-        action: {
-          label: "Buka Dashboard",
-          href: "/dashboard",
-        },
-      },
-      {
         id: "mentor-materials-assignments",
-        title: "Cara tambah materi, video & buat tugas",
+        title: "Menambah materi, video & membuat tugas",
         summary:
-          "Tulis materi baru, pakai ulang materi dari Resource Library, atau buat tugas Menulis dan Checklist.",
+          "Buat materi baru, tautkan materi dari Resource Library, atau buat tugas Menulis dan Checklist.",
         keywords: [
           "materi",
           "video",
@@ -443,17 +447,17 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           {
             title: "Buat materi baru atau ambil dari Resource Library",
             detail:
-              "Di tab Materi atau Video, kamu bisa tulis dari awal atau tinggal tautkan materi yang sudah ada di Resource Library supaya tidak kerja dua kali.",
+              "Di tab Materi atau Video, kamu dapat menulis materi baru atau langsung menautkan materi yang sudah tersedia di Resource Library.",
           },
           {
-            title: "Centang bagikan ke Resource Library kalau materinya untuk umum",
+            title: "Centang bagikan ke Resource Library jika berlaku untuk umum",
             detail:
-              "Kalau materinya cuma relevan buat kelas itu saja, biarkan tidak dicentang.",
+              "Materi khusus kelas cukup dibiarkan tidak dicentang agar hanya tampil di kelas tersebut.",
           },
           {
             title: "Buat tugas Menulis atau Checklist di tab Tugas",
             detail:
-              "Untuk tugas Menulis, kamu bisa kasih instruksi dan template awal yang otomatis masuk ke halaman tulis tiap mentee. Untuk Checklist, tinggal masukkan daftar berkasnya.",
+              "Untuk tugas Menulis, kamu dapat menambahkan instruksi dan template awal yang otomatis masuk ke halaman tulis tiap mentee. Untuk Checklist, masukkan daftar poin yang perlu dicentang mentee.",
           },
         ],
         action: {
@@ -467,16 +471,16 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       ...COMMON_DEVICE_FAQS,
       {
         id: "faq-mentor-youtube",
-        question: "Video YouTube muncul 'Video tidak tersedia' di kelas?",
+        question: "Video YouTube menampilkan 'Video tidak tersedia' di kelas?",
         answer:
-          "Cek di YouTube Studio, pastikan videonya bukan Private tapi Unlisted (Tidak Publik), dan izin 'Allow embedding' dalam keadaan aktif.",
+          "Periksa pengaturan video di YouTube Studio, pastikan statusnya Unlisted (bukan Private) dan izin 'Allow embedding' dalam keadaan aktif.",
         keywords: ["youtube", "video", "tidak tersedia", "private", "unlisted"],
       },
       {
         id: "faq-mentor-sub",
-        question: "Gimana kalau saya menggantikan sesi mentor lain?",
+        question: "Bagaimana jika saya menggantikan sesi mentor lain?",
         answer:
-          "Minta Admin mengganti nama mentor di sesi tersebut lewat menu Kelas & Sesi, supaya jam mengajarnya masuk ke akunmu.",
+          "Hubungi Admin untuk mengalihkan mentor pada sesi tersebut melalui menu Kelas & Sesi, agar jam mengajarnya tercatat ke akunmu.",
         keywords: ["pengganti", "ganti mentor", "sesi", "jam mengajar"],
       },
     ],
@@ -484,43 +488,43 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
 
   ADMIN: {
     intro:
-      "Panduan singkat buat undang peserta, atur kelas dan mentor pengganti, serta pakai Inspect Mode. Kamu juga bisa intip panduan versi Mentor atau Mentee di bawah.",
+      "Panduan singkat untuk mengundang peserta, mengelola kelas dan mentor pengganti, serta menggunakan Inspect Mode. Kamu juga dapat melihat panduan versi Mentor atau Mentee di bawah.",
     overview: [
       {
         id: "ov-admin-users",
         title: "Direktori Pengguna & Undang Email",
         description:
-          "Daftarkan email peserta secara massal, ganti peran (Mentee/Mentor/Admin), tambah Admin baru, dan cek tampilan akun peserta.",
+          "Daftarkan email peserta secara massal, ubah peran (Mentee/Mentor/Admin), tambah Admin baru, dan buka Inspect Mode.",
         href: "/admin/users",
       },
       {
         id: "ov-admin-classes",
         title: "Kelas & Sesi",
         description:
-          "Bikin kelas baru, atur anggotanya, ganti mentor pengganti di sesi tertentu, pantau jam mengajar, dan buka kunci sesi.",
+          "Buat kelas baru, atur anggota, alihkan mentor pengganti pada sesi tertentu, pantau jam mengajar, dan buka kunci sesi.",
         href: "/admin/classes",
       },
       {
         id: "ov-admin-library",
         title: "Resource Library",
         description:
-          "Atur materi dan panduan bersama yang tampil untuk semua peserta lintas kelas.",
+          "Kelola materi dan panduan bersama yang tampil untuk seluruh peserta lintas kelas.",
         href: "/library",
       },
       {
         id: "ov-admin-calendar",
         title: "Kalender",
         description:
-          "Lihat jadwal semua kelas di satu tempat dan masukkan ke kalender perangkatmu.",
+          "Lihat seluruh jadwal kelas dalam satu tampilan dan sambungkan ke kalender perangkatmu.",
         href: "/calendar",
       },
     ],
     guides: [
       {
         id: "admin-whitelist-roles",
-        title: "Cara undang peserta (whitelist) & ganti peran",
+        title: "Mengundang peserta (whitelist) & mengatur peran",
         summary:
-          "Daftarkan alamat Gmail peserta sekaligus supaya mereka bisa masuk dan langsung tergabung di kelasnya.",
+          "Daftarkan alamat Gmail peserta sekaligus agar mereka dapat masuk dan langsung tergabung di kelasnya.",
         keywords: [
           "whitelist",
           "undang",
@@ -535,15 +539,15 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           {
             title: "Tempel daftar Gmail di menu Undang Email Massal",
             detail:
-              "Buka Undang Email Massal, tempel email peserta (satu per baris), pilih perannya (Mentee/Mentor/Admin), dan kalau mau langsung masukkan ke kelas tertentu.",
+              "Buka Undang Email Massal, masukkan alamat email peserta (satu per baris), pilih peran awal (Mentee/Mentor/Admin), dan pilih kelas bawaan jika diperlukan.",
           },
           {
-            title: "Ganti peran atau tambah Admin di Direktori Pengguna",
+            title: "Ubah peran atau tambah Admin di Direktori Pengguna",
             detail:
-              "Kalau ada yang salah peran atau mau angkat Admin baru, tinggal ubah langsung dari baris namanya di Direktori Pengguna.",
+              "Peran pengguna dapat diubah kapan saja langsung dari baris namanya di Direktori Pengguna.",
           },
         ],
-        tip: "Hanya akun Google yang emailnya terdaftar di sini yang bisa masuk ke EgimuLMS.",
+        tip: "Hanya akun Google yang emailnya terdaftar di whitelist yang dapat masuk ke EgimuLMS.",
         action: {
           label: "Buka Undang Email Massal",
           href: "/admin/whitelist",
@@ -551,9 +555,9 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       },
       {
         id: "admin-classes-sessions",
-        title: "Cara atur kelas, mentor pengganti & buka kunci sesi",
+        title: "Mengelola kelas, mentor pengganti & membuka kunci sesi",
         summary:
-          "Kelola anggota kelas, ganti mentor untuk satu pertemuan saja, dan buka lagi sesi yang sudah terkunci.",
+          "Atur anggota kelas, ganti mentor untuk satu pertemuan tertentu, dan buka kembali sesi yang sudah terkunci.",
         keywords: [
           "kelas",
           "sesi",
@@ -566,17 +570,17 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
           {
             title: "Buat kelas dan atur anggotanya di Kelas & Sesi",
             detail:
-              "Kelas grup maupun privat sama saja—bedanya cuma jumlah mentee yang kamu masukkan ke dalamnya.",
+              "Kelas grup maupun privat menggunakan halaman yang sama—perbedaannya hanya pada jumlah mentee di dalamnya.",
           },
           {
-            title: "Ganti mentor di level sesi kalau ada yang berhalangan",
+            title: "Alihkan mentor di level sesi jika ada mentor pengganti",
             detail:
-              "Cukup ubah mentor pada sesi tersebut tanpa perlu mengubah mentor utama kelas, supaya hitungan jam mengajarnya tetap pas.",
+              "Ubah mentor khusus pada sesi tersebut tanpa mengubah mentor utama kelas, agar perhitungan jam mengajar tetap akurat.",
           },
           {
-            title: "Buka kunci sesi kalau perlu diedit lagi",
+            title: "Buka kunci sesi apabila perlu diedit kembali",
             detail:
-              "Sesi yang sudah ditandai selesai oleh mentor bisa kamu buka lagi kuncinya kapan saja dari sini.",
+              "Sesi yang sudah ditandai selesai oleh mentor dapat dibuka kembali kuncinya oleh Admin kapan saja.",
           },
         ],
         action: {
@@ -586,20 +590,20 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       },
       {
         id: "admin-inspect-mode",
-        title: "Cara cek tampilan akun peserta (Inspect Mode)",
+        title: "Mengecek tampilan akun peserta (Inspect Mode)",
         summary:
-          "Lihat Dashboard dan Kalender persis seperti yang dilihat peserta tanpa perlu pinjam akunnya.",
+          "Lihat Dashboard dan Kalender persis seperti yang dilihat peserta tanpa perlu meminjam akunnya.",
         keywords: ["inspect", "mode pantau", "cek akun", "bantu peserta"],
         steps: [
           {
             title: "Buka Direktori Pengguna lalu klik Inspect",
             detail:
-              "Pilih tab Mentor atau Mentee, lalu klik Inspect di baris nama orang yang mau dibantu.",
+              "Pilih tab Mentor atau Mentee, lalu klik Inspect pada baris nama pengguna yang ingin diperiksa.",
           },
           {
-            title: "Kembali ke akun Admin lewat tombol di banner atas",
+            title: "Kembali ke akun Admin melalui banner di bagian atas",
             detail:
-              "Selama Inspect aktif, ada tanda di bagian atas layar. Klik tombol keluar di sana kalau sudah selesai.",
+              "Selama Inspect aktif, penanda akan tampil di bagian atas layar. Klik tombol keluar di sana setelah selesai.",
           },
         ],
         action: {
@@ -613,16 +617,16 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
       ...COMMON_DEVICE_FAQS,
       {
         id: "faq-admin-youtube",
-        question: "Video YouTube muncul 'Video tidak tersedia' di kelas?",
+        question: "Video YouTube menampilkan 'Video tidak tersedia' di kelas?",
         answer:
-          "Cek di YouTube Studio, pastikan pengaturannya Unlisted (bukan Private) dan opsi 'Allow embedding' menyala.",
+          "Periksa di YouTube Studio, pastikan pengaturannya Unlisted (bukan Private) dan opsi 'Allow embedding' dalam keadaan aktif.",
         keywords: ["youtube", "video", "tidak tersedia", "private", "unlisted"],
       },
       {
         id: "faq-admin-login",
-        question: "Peserta bilang nggak bisa login (akses ditolak)?",
+        question: "Peserta melaporkan tidak dapat masuk (akses ditolak)?",
         answer:
-          "Cek tab Whitelist di Direktori Pengguna dan pastikan alamat Gmail yang didaftarkan sama persis (tidak typo atau beda akun) dengan yang dipakai peserta saat login.",
+          "Periksa tab Whitelist di Direktori Pengguna dan pastikan penulisan alamat Gmail sama persis dengan akun Google yang digunakan peserta saat login.",
         keywords: ["login", "ditolak", "whitelist", "email", "peserta"],
       },
     ],

@@ -23,45 +23,45 @@ interface OsNotifGuide {
 
 const NOTIF_STEPS: Record<DetailedOS, OsNotifGuide> = {
   ios: {
-    lead: "Khusus iPhone dan iPad, kamu perlu menaruh EgimuLMS di layar utama (Home Screen) dulu lewat Safari supaya notifikasinya bisa masuk.",
+    lead: "Khusus iPhone dan iPad, tambahkan EgimuLMS ke layar utama (Home Screen) melalui Safari terlebih dahulu agar notifikasi dapat berjalan.",
     steps: [
-      "Buka lms.egimu.com lewat Safari (jangan pakai Chrome).",
-      "Ketuk tombol Share di bagian bawah, lalu pilih Add to Home Screen → Add.",
-      "Tutup Safari, lalu buka EgimuLMS dari ikon baru yang muncul di layar utama HP-mu.",
-      "Ketuk ikon lonceng di kanan atas (atau tombol di bawah), lalu pilih Allow saat muncul pertanyaan izin.",
+      "Buka lms.egimu.com menggunakan Safari (bukan Chrome).",
+      "Ketuk tombol Share di bagian bawah layar, lalu pilih Add to Home Screen → Add.",
+      "Tutup Safari, lalu buka EgimuLMS melalui ikon baru yang muncul di layar utama.",
+      "Ketuk ikon lonceng di kanan atas (atau tombol di bawah), lalu pilih Allow saat diminta izin.",
     ],
     osTip:
-      "Kalau notifikasi belum bunyi juga, cek di Settings iPhone → Notifications → EgimuLMS, pastikan izinnya sudah menyala.",
+      "Jika notifikasi belum muncul, buka Settings iPhone → Notifications → EgimuLMS dan pastikan izin notifikasi sudah aktif.",
   },
   android: {
-    lead: "Di Android kamu bisa langsung nyalakan notifikasi dari Chrome. Kalau mau lebih praktis, sekalian pasang ikonnya di layar utama HP.",
+    lead: "Di Android, notifikasi dapat langsung diaktifkan melalui Chrome. Kamu juga bisa memasang ikonnya di layar utama agar lebih cepat dibuka.",
     steps: [
-      "Ketuk tombol Nyalakan Notifikasi di bawah, lalu pilih Allow (Izinkan).",
-      "Kalau mau jadi ikon aplikasi di layar utama: ketuk titik tiga (⋮) di pojok kanan atas Chrome → pilih Install app / Tambahkan ke layar utama.",
-      "Kalau belum muncul bunyi atau pop-up, cek Settings HP → Apps → Chrome (atau EgimuLMS) → Notifications.",
+      "Ketuk tombol Aktifkan Notifikasi di bawah, lalu pilih Allow (Izinkan).",
+      "Opsional — untuk memasang ikon di layar utama: ketuk titik tiga (⋮) di pojok kanan atas Chrome → pilih Install app / Tambahkan ke layar utama.",
+      "Jika notifikasi belum berbunyi, periksa Settings HP → Apps → Chrome (atau EgimuLMS) → Notifications.",
     ],
     osTip:
-      "Kalau HP-mu sering pakai mode hemat baterai, izinkan Chrome atau EgimuLMS tetap berjalan di latar belakang supaya pengingat kelas tidak telat masuk.",
+      "Apabila perangkat menggunakan mode hemat baterai, kecualikan Chrome atau EgimuLMS agar pengingat kelas tidak tertunda.",
   },
   macos: {
-    lead: "Di Mac, cukup nyalakan dari browser yang kamu pakai, lalu pastikan pengaturan notifikasi Mac tidak sedang memblokir browser tersebut.",
+    lead: "Di Mac, aktifkan langsung melalui browser yang digunakan, lalu pastikan pengaturan notifikasi macOS mengizinkan browser tersebut.",
     steps: [
-      "Klik tombol Nyalakan Notifikasi di bawah, lalu pilih Allow di jendela kecil yang muncul.",
-      "Buka System Settings → Notifications → pilih browser kamu (misalnya Chrome atau Safari) dan pastikan Allow Notifications sudah aktif.",
-      "Kalau kamu pakai mode Focus atau Do Not Disturb, masukkan browser ke daftar yang tetap boleh kirim notifikasi.",
+      "Klik tombol Aktifkan Notifikasi di bawah, lalu pilih Allow pada jendela izin browser.",
+      "Buka System Settings → Notifications → pilih browser yang dipakai (misalnya Chrome atau Safari) dan pastikan Allow Notifications aktif.",
+      "Jika menggunakan mode Focus atau Do Not Disturb, masukkan browser ke daftar aplikasi yang diizinkan.",
     ],
     osTip:
-      "Kalau pakai Safari di Mac, kamu bisa klik File → Add to Dock supaya EgimuLMS bisa dibuka langsung dari Dock seperti aplikasi biasa.",
+      "Di Safari macOS, kamu juga dapat memilih File → Add to Dock agar EgimuLMS dapat dibuka langsung dari Dock.",
   },
   windows: {
-    lead: "Di Windows, tinggal izinkan dari Chrome atau Edge, lalu pastikan notifikasi Windows tidak sedang dimatikan.",
+    lead: "Di Windows, aktifkan langsung dari Chrome atau Edge, lalu pastikan notifikasi Windows tidak sedang dinonaktifkan.",
     steps: [
-      "Klik tombol Nyalakan Notifikasi di bawah, lalu klik Allow di pojok kiri atas browser.",
-      "Buka Settings Windows → System → Notifications → pastikan Notifications menyala, lalu cek juga izin untuk Chrome atau Edge.",
-      "Pastikan mode Do Not Disturb sedang mati supaya pengingat kelas muncul di pojok kanan bawah layar.",
+      "Klik tombol Aktifkan Notifikasi di bawah, lalu pilih Allow di pojok kiri atas browser.",
+      "Buka Settings Windows → System → Notifications → pastikan Notifications aktif, lalu periksa izin untuk Chrome atau Edge.",
+      "Pastikan mode Do Not Disturb dalam keadaan nonaktif agar pengingat kelas tampil di pojok kanan bawah layar.",
     ],
     osTip:
-      "Kalau kamu pakai browser Brave: buka Settings → Privacy and security, nyalakan dulu 'Use Google services for push messaging', lalu muat ulang halaman ini.",
+      "Untuk pengguna browser Brave: buka Settings → Privacy and security, aktifkan 'Use Google services for push messaging', lalu muat ulang halaman ini.",
   },
 };
 
@@ -101,7 +101,7 @@ export function NotificationSetupWidget({
       setStatus("subscribed");
       onActivated?.();
       toast.success(
-        "Notifikasi sudah menyala! Sebentar lagi ada notifikasi percobaan masuk."
+        "Notifikasi berhasil diaktifkan. Notifikasi percobaan akan masuk beberapa saat lagi."
       );
     } else {
       if (res.isInfo) {
@@ -124,8 +124,8 @@ export function NotificationSetupWidget({
         {isViewingCurrentOs && (
           <Badge tone={status === "subscribed" ? "green" : "blue"}>
             {status === "subscribed"
-              ? "Sudah aktif di sini"
-              : "Perangkat yang kamu pakai"}
+              ? "Aktif di perangkat ini"
+              : "Perangkat saat ini"}
           </Badge>
         )}
       </div>
@@ -139,14 +139,14 @@ export function NotificationSetupWidget({
                 strokeWidth={1.7}
               />
               <span>
-                Kamu sekarang lagi buka dari Safari. Taruh dulu di layar utama
-                lewat{" "}
+                Kamu sedang membuka dari browser Safari. Tambahkan dulu ke layar
+                utama melalui{" "}
                 <strong className="font-semibold">
                   <Share className="inline h-3.5 w-3.5 mx-0.5" /> Share →{" "}
                   <PlusSquare className="inline h-3.5 w-3.5 mx-0.5" /> Add to
                   Home Screen
                 </strong>
-                , terus buka lagi dari ikonnya ya.
+                , lalu buka kembali dari ikon tersebut.
               </span>
             </div>
           ) : status === "subscribed" ? (
@@ -164,8 +164,8 @@ export function NotificationSetupWidget({
             >
               <BellRing className="h-4 w-4" strokeWidth={1.7} />
               {status === "loading"
-                ? "Menyalakan..."
-                : "Nyalakan Notifikasi di Perangkat Ini"}
+                ? "Mengaktifkan..."
+                : "Aktifkan Notifikasi di Perangkat Ini"}
             </Button>
           )}
         </div>

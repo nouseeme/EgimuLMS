@@ -17,9 +17,9 @@ export default function UnauthorizedPage() {
           Akun Google Belum Terdaftar
         </h1>
         <p className="mt-2.5 text-[14px] text-muted-foreground leading-relaxed">
-          Portal EgimuLMS khusus untuk peserta dan mentor program YTB &amp; TDV.
-          Alamat email Google yang kamu gunakan belum terdaftar. Jika butuh
-          bantuan akses, hubungi{" "}
+          Pastikan alamat Gmail yang dipilih sama persis dengan yang didaftarkan
+          ke program. Jika tetap ditolak, hubungi Admin agar emailmu diperiksa
+          di daftar peserta, atau kirim email ke{" "}
           <a
             href="mailto:lms-support@egimu.com"
             className="text-primary hover:underline"

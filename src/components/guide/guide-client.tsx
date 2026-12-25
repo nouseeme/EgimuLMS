@@ -31,6 +31,7 @@ import { GuideOsSwitcher } from "./guide-os-switcher";
 import { NotificationSetupWidget } from "./widgets/notification-setup-widget";
 import { CalendarSyncWidget } from "./widgets/calendar-sync-widget";
 import { YouTubeUnlistedWidget } from "./widgets/youtube-unlisted-widget";
+import { ReviewFlowWidget } from "./widgets/review-flow-widget";
 
 gsap.registerPlugin(useGSAP);
 
@@ -158,6 +159,12 @@ function AccordionModuleRow({
           </ol>
 
           {module.widget === "youtube-unlisted" && <YouTubeUnlistedWidget />}
+          {module.widget === "review-flow-mentee" && (
+            <ReviewFlowWidget mode="mentee" />
+          )}
+          {module.widget === "review-flow-mentor" && (
+            <ReviewFlowWidget mode="mentor" />
+          )}
 
           {module.tip && (
             <div className="rounded-[var(--radius)] bg-secondary/60 px-3.5 py-2.5 text-[12.5px] text-muted-foreground flex items-start gap-2 leading-relaxed">
@@ -401,7 +408,7 @@ export function GuideClient({
             Panduan Penggunaan
           </h1>
           <p className="text-[14px] text-muted-foreground leading-relaxed">
-            Halo {firstName}! {bundle.intro}
+            Halo, {firstName}. {bundle.intro}
           </p>
         </div>
 
@@ -477,10 +484,10 @@ export function GuideClient({
       {!hasAnyResults ? (
         <div className="rounded-[var(--radius-lg)] border border-border bg-secondary/35 p-8 text-center space-y-3">
           <p className="text-[14px] font-medium text-foreground">
-            Belum ketemu panduan untuk &ldquo;{searchQuery}&rdquo;.
+            Tidak ditemukan panduan untuk &ldquo;{searchQuery}&rdquo;.
           </p>
           <p className="text-[13px] text-muted-foreground">
-            Coba ketik kata yang lebih singkat seperti &ldquo;tugas&rdquo;,
+            Coba gunakan kata kunci lebih singkat seperti &ldquo;tugas&rdquo;,
             &ldquo;review&rdquo;, &ldquo;notifikasi&rdquo;, atau
             &ldquo;kalender&rdquo;.
           </p>
@@ -501,10 +508,10 @@ export function GuideClient({
             <section className="guide-reveal space-y-3">
               <div>
                 <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
-                  Kenalan dengan Menu
+                  Mengenal Menu
                 </p>
                 <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground mt-0.5">
-                  Bedanya Tiap Halaman di EgimuLMS
+                  Perbedaan Tiap Halaman di EgimuLMS
                 </h2>
               </div>
 
@@ -538,10 +545,10 @@ export function GuideClient({
             <section className="guide-reveal space-y-3">
               <div>
                 <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
-                  Langkah Praktis
+                  Panduan Utama
                 </p>
                 <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground mt-0.5">
-                  Yang Paling Sering Dipakai
+                  Fitur yang Paling Sering Digunakan
                 </h2>
               </div>
 
@@ -566,14 +573,14 @@ export function GuideClient({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
-                    Pengaturan HP &amp; Laptop
+                    Pengaturan Perangkat
                   </p>
                   <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground mt-0.5 flex items-center gap-2">
                     <BellRing
                       className="h-4 w-4 text-primary"
                       strokeWidth={1.7}
                     />
-                    Nyalakan Notifikasi
+                    Aktifkan Notifikasi
                   </h2>
                 </div>
                 {notifDone && (
@@ -586,11 +593,11 @@ export function GuideClient({
 
               <div className="rounded-[var(--radius-lg)] border border-border bg-card shadow-[var(--shadow-card)] p-4 sm:p-5 space-y-5">
                 <p className="text-[13.5px] text-muted-foreground leading-relaxed">
-                  Nyalakan notifikasi supaya kamu langsung dapat kabar kalau ada
-                  jadwal kelas baru, balasan komentar, atau hasil review tugas
-                  tanpa harus bolak-balik buka EgimuLMS. Kalau kamu pakai HP dan
-                  laptop, nyalakan di masing-masing perangkat yang ingin
-                  menerima pengingat.
+                  Aktifkan notifikasi agar kamu langsung mendapat pemberitahuan
+                  saat ada jadwal kelas baru, balasan komentar, atau hasil
+                  review tugas tanpa perlu sering membuka portal. Jika kamu
+                  menggunakan HP dan laptop, aktifkan pada masing-masing
+                  perangkat yang ingin menerima pengingat.
                 </p>
 
                 <div className="space-y-1.5">
@@ -600,7 +607,7 @@ export function GuideClient({
                       <strong className="font-medium text-foreground">
                         {OS_META[notifOs].label}
                       </strong>{" "}
-                      (bisa ganti untuk lihat perangkat lain):
+                      (kamu dapat memilih perangkat lain):
                     </span>
                     <span className="hidden sm:inline-flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -631,14 +638,14 @@ export function GuideClient({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
-                    Pengaturan HP &amp; Laptop
+                    Pengaturan Perangkat
                   </p>
                   <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground mt-0.5 flex items-center gap-2">
                     <Calendar
                       className="h-4 w-4 text-primary"
                       strokeWidth={1.7}
                     />
-                    Masukkan Jadwal ke Kalender
+                    Sambungkan Jadwal ke Kalender
                   </h2>
                 </div>
                 {calendarDone && (
@@ -652,19 +659,18 @@ export function GuideClient({
               <div className="rounded-[var(--radius-lg)] border border-border bg-card shadow-[var(--shadow-card)] p-4 sm:p-5 space-y-5">
                 <div className="space-y-2 text-[13.5px] text-muted-foreground leading-relaxed">
                   <p>
-                    Biar kamu tidak perlu buka EgimuLMS terus-terusan cuma buat
-                    cek jam kelas, kamu bisa menyambungkan jadwal ke aplikasi
-                    kalender yang biasa kamu pakai (Google Calendar, Apple
-                    Calendar, atau Outlook). Kalau nanti ada jadwal baru atau
-                    jam yang berubah, kalendermu otomatis ikut terbarui.
+                    Sambungkan jadwal kelas ke aplikasi kalender yang biasa kamu
+                    pakai (Google Calendar, Apple Calendar, atau Outlook) agar
+                    semua jam kelas langsung tampil di HP atau laptopmu, dan
+                    otomatis diperbarui jika ada perubahan jadwal.
                   </p>
                   <p className="text-foreground/90">
                     <strong className="font-medium text-foreground">
                       Cukup atur sekali saja
                     </strong>
                     —tidak perlu diulang di semua perangkat. Selama HP dan
-                    laptopmu memakai akun yang sama (misalnya akun Google atau
-                    Apple ID yang sama), jadwalnya otomatis ikut muncul di
+                    laptopmu menggunakan akun yang sama (misalnya akun Google
+                    atau Apple ID yang sama), jadwal akan otomatis tampil di
                     semuanya.
                   </p>
                 </div>
@@ -676,7 +682,7 @@ export function GuideClient({
                       <strong className="font-medium text-foreground">
                         {OS_META[calendarOs].label}
                       </strong>{" "}
-                      (bisa ganti untuk lihat perangkat lain):
+                      (kamu dapat memilih perangkat lain):
                     </span>
                     <span className="hidden sm:inline-flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -707,10 +713,10 @@ export function GuideClient({
             <section className="guide-reveal space-y-3">
               <div>
                 <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
-                  Kalau Ada Kendala
+                  Kendala Umum
                 </p>
                 <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground mt-0.5">
-                  Pertanyaan yang Sering Ditanyakan
+                  Pertanyaan yang Sering Muncul
                 </h2>
               </div>
 
@@ -754,7 +760,7 @@ export function GuideClient({
       {/* Calm Support Footer */}
       <footer className="guide-reveal pt-4 border-t border-[var(--border-subtle)] text-[12.5px] text-subtle-foreground flex flex-wrap items-center justify-between gap-2">
         <span>
-          Masih ada yang bingung? Email saja ke{" "}
+          Masih membutuhkan bantuan? Hubungi{" "}
           <a
             href="mailto:lms-support@egimu.com"
             className="text-foreground hover:underline font-medium"

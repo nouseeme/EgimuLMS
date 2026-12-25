@@ -21,38 +21,38 @@ const CALENDAR_STEPS: Record<
   }
 > = {
   ios: {
-    lead: "Masukkan jadwal kelas langsung ke aplikasi Calendar bawaan iPhone atau iPad, lengkap dengan link Google Meet-nya.",
+    lead: "Sambungkan jadwal kelas ke aplikasi Calendar bawaan iPhone atau iPad, lengkap dengan tautan Google Meet.",
     steps: [
       "Ketuk tombol Tambah ke Apple Calendar di bawah, lalu ketuk Subscribe.",
-      "Kalau mau cara manual: salin link kalender di bawah → buka aplikasi Calendar → ketuk Calendars → Add Calendar → Add Subscription Calendar → tempel link-nya.",
+      "Cara manual: salin tautan kalender di bawah → buka aplikasi Calendar → ketuk Calendars → Add Calendar → Add Subscription Calendar → tempel tautannya.",
     ],
-    tip: "Kalau satu sesi berjalan lebih dari 1 jam, tiap jamnya otomatis muncul terpisah di kalender lengkap dengan link Meet masing-masing.",
+    tip: "Apabila satu sesi berlangsung lebih dari 1 jam, tiap jam akan tampil terpisah lengkap dengan tautan Meet masing-masing.",
   },
   android: {
-    lead: "Hubungkan ke Google Calendar supaya semua jadwal kelas langsung muncul di HP Android kamu.",
+    lead: "Sambungkan ke Google Calendar agar seluruh jadwal kelas tampil di HP Android kamu.",
     steps: [
-      "Ketuk tombol Tambah ke Google Calendar di bawah (nanti terbuka di browser), lalu ketuk Add / Tambahkan.",
-      "Kalau mau cara manual: salin link kalender di bawah → buka calendar.google.com lewat browser → klik tanda '+' di bagian Other calendars → pilih From URL → tempel link-nya.",
-      "Buka aplikasi Google Calendar di HP, tarik layar ke bawah untuk refresh, dan pastikan kalender EgimuLMS sudah tercentang.",
+      "Ketuk tombol Tambah ke Google Calendar di bawah (terbuka di browser), lalu pilih Add / Tambahkan.",
+      "Cara manual: salin tautan kalender di bawah → buka calendar.google.com melalui browser → klik tanda '+' pada Other calendars → pilih From URL → tempel tautannya.",
+      "Buka aplikasi Google Calendar di HP, tarik layar ke bawah untuk menyegarkan, dan pastikan kalender EgimuLMS dalam keadaan tercentang.",
     ],
-    tip: "Aplikasi Google Calendar di HP memang belum punya tombol tambah link langsung, jadi cara tercepatnya lewat browser seperti langkah di atas.",
+    tip: "Aplikasi Google Calendar di HP belum menyediakan menu tambah tautan langsung, sehingga cara tercepat adalah melalui browser seperti langkah di atas.",
   },
   macos: {
-    lead: "Di Mac, kamu bisa pilih mau pakai Apple Calendar bawaan atau Google Calendar.",
+    lead: "Di Mac, kamu dapat memilih menggunakan Apple Calendar bawaan atau Google Calendar.",
     steps: [
-      "Untuk Apple Calendar: klik tombol Apple Calendar di bawah (atau buka aplikasi Calendar, tekan Option + Cmd + S, lalu tempel link kalender).",
+      "Untuk Apple Calendar: klik tombol Apple Calendar di bawah (atau buka aplikasi Calendar, tekan Option + Cmd + S, lalu tempel tautan kalender).",
       "Untuk Google Calendar: klik tombol Google Calendar di bawah, lalu pilih Add.",
     ],
-    tip: "Kalau kamu pakai Apple ID yang sama di Mac dan iPhone/iPad, cukup tambah sekali di Mac saja—nanti di HP otomatis ikut muncul.",
+    tip: "Jika Mac dan iPhone/iPad menggunakan Apple ID yang sama, cukup tambahkan sekali di Mac agar otomatis muncul di semua perangkat Apple milikmu.",
   },
   windows: {
-    lead: "Di Windows, kamu bisa masukkan jadwal ke Google Calendar atau Microsoft Outlook.",
+    lead: "Di Windows, jadwal dapat disambungkan ke Google Calendar maupun Microsoft Outlook.",
     steps: [
-      "Untuk Google Calendar: klik tombol Google Calendar di bawah lalu pilih Add.",
-      "Untuk Outlook: salin link kalender di bawah → buka Outlook Calendar → pilih Add calendar → Subscribe from web → tempel link-nya → Import.",
-      "Pasang pengingat di aplikasi kalendermu (misalnya 15 menit sebelum mulai) supaya tidak telat masuk kelas.",
+      "Untuk Google Calendar: klik tombol Google Calendar di bawah, lalu pilih Add.",
+      "Untuk Outlook: salin tautan kalender di bawah → buka Outlook Calendar → pilih Add calendar → Subscribe from web → tempel tautannya → Import.",
+      "Aktifkan pengingat bawaan di aplikasi kalendermu (misalnya 15 menit sebelum kelas dimulai) agar tidak terlambat.",
     ],
-    tip: "Link kalender di bawah khusus untuk akunmu sendiri, jadi sebaiknya tidak dibagikan ke orang di luar program.",
+    tip: "Tautan kalender di bawah bersifat pribadi untuk akunmu dan sebaiknya tidak dibagikan ke pihak di luar program.",
   },
 };
 
@@ -82,10 +82,12 @@ export function CalendarSyncWidget({
       await navigator.clipboard.writeText(urls.resolvedHttp);
       setCopied(true);
       onSynced?.();
-      toast.success("Link kalender berhasil disalin.");
+      toast.success("Tautan kalender berhasil disalin.");
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast.error("Gagal menyalin link. Coba salin manual dari kotak di bawah.");
+      toast.error(
+        "Gagal menyalin tautan. Silakan salin manual dari kotak di bawah."
+      );
     }
   }
 
@@ -96,7 +98,7 @@ export function CalendarSyncWidget({
           {guide.lead}
         </p>
         {isViewingCurrentOs && (
-          <Badge tone="blue">Perangkat yang kamu pakai</Badge>
+          <Badge tone="blue">Perangkat saat ini</Badge>
         )}
       </div>
 
@@ -138,13 +140,13 @@ export function CalendarSyncWidget({
       {/* Copyable Personal Calendar Link */}
       <div className="space-y-1.5">
         <span className="block text-[12px] font-medium text-muted-foreground">
-          Link kalender pribadimu (untuk cara manual)
+          Tautan kalender pribadimu (untuk cara manual)
         </span>
         <div className="flex items-center gap-2">
           <input
             type="text"
             readOnly
-            aria-label="Link kalender pribadi"
+            aria-label="Tautan kalender pribadi"
             value={urls.resolvedHttp}
             className="flex-1 h-8 rounded-[var(--radius-sm)] border border-border bg-secondary/50 px-2.5 text-[12px] font-mono text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 min-w-0"
           />

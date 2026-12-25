@@ -26,42 +26,42 @@ function buildSteps(role: UserRole): DriveStep[] {
   }[] = [
     {
       selector: "#tour-dashboard-heading",
-      title: "Halo! Kenalan sebentar yuk",
+      title: "Selamat datang di EgimuLMS",
       description:
-        "Ini halaman Dashboard, tempat kamu lihat ringkasan kegiatan hari ini. Kalau mau langsung pakai tanpa tur, klik tombol X di pojok kanan atas atau tekan Esc kapan saja.",
+        "Ini halaman Dashboard untuk melihat ringkasan kegiatan hari ini. Kamu bisa melewati tur ini kapan saja dengan menekan tombol × atau tombol Esc.",
     },
     role === "MENTEE"
       ? {
           selector: "#tour-tasks-section",
           title: "Tugas yang Belum Selesai",
           description:
-            "Semua tugas menulis (LoI/esai) dan checklist berkas yang masih perlu kamu kerjakan bakal nongol di sini biar gampang dipantau.",
+            "Seluruh tugas menulis (LoI/esai) dan tugas checklist yang masih perlu kamu kerjakan akan tampil di sini.",
         }
       : {
           selector: "#tour-tasks-section",
-          title: "Tulisan Mentee yang Perlu Direview",
+          title: "Tulisan Mentee yang Menunggu Review",
           description:
-            "Begitu mentee mengumpulkan tulisan LoI atau revisinya, daftarnya langsung muncul di sini supaya kamu bisa langsung periksa.",
+            "Saat mentee mengumpulkan tulisan LoI atau pembaruan revisinya, daftarnya akan langsung tampil di sini.",
         },
     {
       selector: "#tour-classes-section",
       title: "Ruang Kelas",
       description:
         role === "MENTEE"
-          ? "Klik kelasmu di sini buat masuk Google Meet, baca materi kelas, nonton rekaman, dan kerjakan tugas."
-          : "Masuk ke kelas di sini buat bikin jadwal sesi, isi absensi, unggah materi atau video, dan buat tugas baru.",
+          ? "Buka kelasmu di sini untuk masuk ke Google Meet, membaca materi, menonton rekaman, dan mengerjakan tugas."
+          : "Buka kelasmu di sini untuk membuat sesi, mengisi absensi, menambah materi atau video, dan membuat tugas.",
     },
     {
       selector: '[data-tour="nav-library"]',
-      title: "Resource Library (Beda dari Ruang Kelas)",
+      title: "Resource Library",
       description:
-        "Kalau Ruang Kelas isinya khusus buat kelasmu, Resource Library adalah tempat materi umum yang bisa dibuka semua peserta—seperti panduan berkas dan contoh esai.",
+        "Berbeda dari Ruang Kelas, halaman ini berisi materi umum yang dapat diakses semua peserta—seperti panduan pendaftaran dan contoh esai.",
     },
     {
       selector: '[data-tour="nav-calendar"]',
-      title: "Kalender Jadwal",
+      title: "Kalender",
       description:
-        "Semua jadwal kelasmu kumpul di sini. Kamu juga bisa sambungkan ke kalender HP atau laptop biar nggak kelewat sesi.",
+        "Seluruh jadwal kelasmu tersusun di sini. Kamu juga dapat menyambungkannya ke aplikasi kalender di HP atau laptop.",
     },
     ...(role === "ADMIN"
       ? [
@@ -69,21 +69,21 @@ function buildSteps(role: UserRole): DriveStep[] {
             selector: '[data-tour="nav-admin"]',
             title: "Menu Admin",
             description:
-              "Dari sini kamu bisa undang email peserta baru, atur peran, ganti mentor pengganti di sesi tertentu, atau cek tampilan akun peserta lewat Inspect.",
+              "Gunakan menu ini untuk mengundang peserta baru, mengatur peran, mengalihkan mentor pengganti, serta mengecek tampilan akun peserta lewat Inspect.",
           },
         ]
       : []),
     {
       selector: "#tour-notifications",
-      title: "Lonceng Notifikasi",
+      title: "Notifikasi",
       description:
-        "Klik ikon lonceng buat lihat kabar terbaru—seperti jadwal baru atau balasan komentar—dan nyalakan notifikasi di perangkatmu.",
+        "Klik ikon lonceng untuk melihat pemberitahuan terbaru dan mengaktifkan notifikasi di perangkatmu.",
     },
     {
       selector: '[data-tour="nav-guide"]',
       title: "Panduan Penggunaan",
       description:
-        "Kalau suatu saat lupa cara pakai fitur tertentu atau mau atur notifikasi di HP lain, buka saja menu ini kapan pun kamu perlu.",
+        "Kapan pun kamu membutuhkan bantuan atau ingin melihat cara mengatur notifikasi dan kalender, buka kembali menu ini.",
     },
   ];
 

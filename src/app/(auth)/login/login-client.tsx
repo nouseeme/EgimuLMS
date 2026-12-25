@@ -263,8 +263,10 @@ export function LoginClient({
                   "Setelah Admin pertama masuk, akses login otomatis terkunci khusus untuk email yang diundang oleh Admin."
                 ) : (
                   <>
-                    Hanya email yang sudah diundang oleh Admin yang dapat masuk.
-                    Jika kamu peserta baru dan belum bisa login, hubungi{" "}
+                    Pastikan alamat Gmail yang dipilih sama persis dengan yang
+                    didaftarkan ke program. Jika tetap ditolak, hubungi Admin
+                    agar emailmu diperiksa di daftar peserta, atau kirim email
+                    ke{" "}
                     <a
                       href="mailto:lms-support@egimu.com"
                       className="text-primary hover:underline"
