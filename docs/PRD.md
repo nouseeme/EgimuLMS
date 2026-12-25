@@ -11,7 +11,7 @@
 
 ## 1. Product Overview & Architecture Philosophy
 
-EgimuLMS is a **Cohort & Mentoring Portal** tailored for Turkish scholarship mentoring programs (**YTB** and **TDV**). Rather than a passive video-course LMS, it centers on **flexible classrooms, cross-timezone session/hour scheduling (Indonesia–Türkiye), native Letter of Intent (LoI) drafting and inline review, collaborative checklists, and mentor attendance/hour tracking**.
+EgimuLMS is a **Cohort & Mentoring Portal** tailored for Turkish scholarship mentoring programs (**YTB** and **TDV**). Rather than a passive video-course LMS, it centers on **flexible classrooms, session/hour scheduling, native Letter of Intent (LoI) drafting and inline review, collaborative checklists, and mentor attendance/hour tracking**.
 
 ### System Simplification Principles
 - **No Separate `Group` vs. `Individual` Package Logic:** Group and private classes share the exact same classroom model—a group class has multiple mentees, while an individual class has one mentee.
@@ -66,12 +66,12 @@ The portal is built around **three reusable core modules**:
 - **Interactive Tour & Guide:** First-run `Driver.js` spotlight tour plus a full `/guide` page rendered via `<DocumentEngine mode="material-view" />`.
 
 ### 4.2. Dashboard
-- **Smart Live Banner:** Detects active sessions (`LIVE · Jam N`), 15-minute break windows between blocks, and upcoming sessions today in the user's local timezone.
+- **Smart Live Banner:** Detects active sessions (`LIVE · Jam N`), 15-minute break windows between blocks, and upcoming sessions today.
 - **Mentee View:** Pinned announcement, summary strip (active classes, pending tasks, attendance rate), incomplete assignments, enrolled classes, and upcoming schedule.
 - **Mentor View:** Active classes, upcoming sessions, LoI review queue (`SUBMITTED` drafts), and teaching hour summary.
 
-### 4.3. Classes, Sessions (`Session → Hour → Attendance`) & Timezones
-- **UTC Storage, Local Display:** All timestamps are stored in UTC and converted client-side to the browser's local timezone with explicit timezone abbreviations (`WIB`, `WITA`, `WIT`, `TRT`).
+### 4.3. Classes & Sessions (`Session → Hour → Attendance`)
+- **Automatic Local Time Display:** Timestamps are stored in UTC and automatically rendered in the user's device time.
 - **Hour Blocks:** Each teaching hour equals **45 minutes active + 15 minutes break**, with an individual Google Meet link per hour block.
 - **Collapsible Attendance Accordion:** `Session → Hour → Attendance` with instant optimistic local toggles, **1-second debounced bulk auto-save**, per-hour *"Mark All Present"*, and a session-level *"Complete Session"* action that locks teaching hours for Mentor payroll while keeping attendance editable.
 - **Personal `.ics` Calendar Feed:** `/api/calendar/[token]` splits multi-hour sessions into individual calendar events with per-hour Google Meet links.

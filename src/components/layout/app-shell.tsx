@@ -335,6 +335,15 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                data-tour={
+                  item.href === "/calendar"
+                    ? "nav-calendar"
+                    : item.href === "/classes"
+                      ? "nav-classes"
+                      : item.href === "/library"
+                        ? "nav-library"
+                        : undefined
+                }
                 className={cn(
                   "flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[13.5px] transition-colors duration-150",
                   active
@@ -350,7 +359,7 @@ export function AppShell({
         </div>
 
         {adminNav.length > 0 && (
-          <div>
+          <div data-tour="nav-admin">
             <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
               Admin
             </p>
@@ -385,6 +394,7 @@ export function AppShell({
       <div className="border-t border-[var(--border-subtle)] p-2 space-y-1.5">
         <Link
           href="/guide"
+          data-tour="nav-guide"
           className={cn(
             "flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[13px] transition-colors duration-150",
             pathname === "/guide"
@@ -623,14 +633,14 @@ export function AppShell({
 
         {/* Minimal platform copyright footer */}
         <footer className="border-t border-[var(--border-subtle)] mt-auto">
-          <div className="max-w-[1040px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-subtle-foreground">
+          <div className="max-w-[1040px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-subtle-foreground/75">
             <span>
-              © {new Date().getFullYear()} EgimuLMS · Created by{" "}
+              © {new Date().getFullYear()} EgimuLMS ·{" "}
               <a
                 href="https://github.com/nouseeme"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+                className="hover:text-foreground underline-offset-4 hover:underline transition-colors"
               >
                 Noufal Rizka
               </a>

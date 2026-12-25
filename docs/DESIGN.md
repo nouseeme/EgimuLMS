@@ -1,6 +1,6 @@
 # EgimuLMS Design Language
 
-A calm, high-clarity workspace design system built for long-form writing, mentoring reviews, and cross-timezone scheduling. Every surface prioritizes legibility, restraint, and predictable visual hierarchy.
+A calm, high-clarity workspace design system built for long-form writing, mentoring reviews, and cohort scheduling. Every surface prioritizes legibility, restraint, and predictable visual hierarchy.
 
 ---
 

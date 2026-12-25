@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { assignments, comments, getDb, materials, notifications } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { scheduleNotificationPrune } from "@/lib/notifications";
 import { schedulePushNotification } from "@/lib/push";
 
 const DELETED_COMMENT_SENTINEL = "__EGIMU_DELETED_COMMENT__";
@@ -136,6 +137,7 @@ export async function postCommentAction(input: {
     });
   }
 
+  scheduleNotificationPrune();
   revalidatePath(input.revalidateTarget);
   return { ok: true as const };
 }
@@ -170,6 +172,7 @@ export async function deleteCommentAction(input: {
     .set({ content: DELETED_COMMENT_SENTINEL, mentionedUserIds: [] })
     .where(eq(comments.id, target.id));
 
+  scheduleNotificationPrune();
   revalidatePath(input.revalidateTarget);
   return { ok: true as const };
 }

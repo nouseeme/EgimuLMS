@@ -1,8 +1,11 @@
 export type DeviceOS = "ios" | "android" | "desktop";
+export type DetailedOS = "ios" | "android" | "macos" | "windows";
 
 export interface DeviceInfo {
   os: DeviceOS;
+  detailedOs: DetailedOS;
   isMac: boolean;
+  isWindows: boolean;
   isStandalonePwa: boolean;
   supportsPush: boolean;
 }
@@ -11,7 +14,9 @@ export function detectDevice(): DeviceInfo {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return {
       os: "desktop",
+      detailedOs: "windows",
       isMac: false,
+      isWindows: true,
       isStandalonePwa: false,
       supportsPush: false,
     };
@@ -23,8 +28,16 @@ export function detectDevice(): DeviceInfo {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
   const isMac = !isIOS && /Macintosh|Mac OS X/i.test(ua);
+  const isWindows = !isIOS && !isAndroid && /Windows/i.test(ua);
 
   const os: DeviceOS = isIOS ? "ios" : isAndroid ? "android" : "desktop";
+  const detailedOs: DetailedOS = isIOS
+    ? "ios"
+    : isAndroid
+      ? "android"
+      : isMac
+        ? "macos"
+        : "windows";
 
   const isStandalonePwa =
     Boolean(window.matchMedia?.("(display-mode: standalone)").matches) ||
@@ -35,7 +48,7 @@ export function detectDevice(): DeviceInfo {
     "PushManager" in window &&
     "Notification" in window;
 
-  return { os, isMac, isStandalonePwa, supportsPush };
+  return { os, detailedOs, isMac, isWindows, isStandalonePwa, supportsPush };
 }
 
 export function buildCalendarUrls(icsUrl: string) {

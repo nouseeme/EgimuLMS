@@ -6,13 +6,11 @@ import {
   CheckCircle2,
   Clock,
   ListTodo,
-  Megaphone,
   PenLine,
   Plus,
   Users,
 } from "lucide-react";
 import {
-  announcements,
   assignments,
   checklistCompletions,
   checklistItems,
@@ -58,7 +56,6 @@ export default async function DashboardPage({
   const db = await getDb();
 
   const [
-    latestAnnouncements,
     allClasses,
     allMembers,
     allSessions,
@@ -68,15 +65,6 @@ export default async function DashboardPage({
     allChecklistCompletions,
     allUsers,
   ] = await Promise.all([
-    db
-      .select({
-        id: announcements.id,
-        title: announcements.title,
-        content: announcements.content,
-      })
-      .from(announcements)
-      .orderBy(desc(announcements.isPinned), desc(announcements.createdAt))
-      .limit(1),
     db
       .select({
         id: classes.id,
@@ -319,6 +307,8 @@ export default async function DashboardPage({
     <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
       <OnboardingTour
         shouldRun={!isInspecting && (!currentUser.hasCompletedTour || tour === "1")}
+        isReplay={tour === "1"}
+        userRole={user.role}
       />
 
       {isInspecting && (
@@ -378,26 +368,6 @@ export default async function DashboardPage({
 
       {/* Smart Live Banner */}
       <SmartLiveBanner slots={liveSlots} />
-
-      {/* Pinned Announcement */}
-      {latestAnnouncements.length > 0 && (
-        <section className="rounded-[var(--radius)] bg-secondary/70 border border-border px-4 py-3.5">
-          <div className="flex items-start gap-3">
-            <Megaphone
-              className="h-4 w-4 text-primary mt-0.5 shrink-0"
-              strokeWidth={1.7}
-            />
-            <div className="min-w-0 space-y-1">
-              <p className="text-[13.5px] font-semibold text-foreground">
-                {latestAnnouncements[0].title}
-              </p>
-              <p className="text-[13px] text-muted-foreground leading-relaxed">
-                {latestAnnouncements[0].content}
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Compact inline summary strip */}
       <section className="flex flex-wrap items-center gap-x-8 gap-y-3 py-4 border-y border-border text-[13px]">
@@ -459,7 +429,7 @@ export default async function DashboardPage({
         <div className="lg:col-span-2 space-y-8">
           {/* Mentee: Daftar Tugas Belum Selesai */}
           {user.role === "MENTEE" && (
-            <section className="space-y-3">
+            <section id="tour-tasks-section" className="space-y-3">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em] flex items-center gap-2">
                 <ListTodo
                   className="h-4 w-4 text-subtle-foreground"
@@ -492,7 +462,7 @@ export default async function DashboardPage({
 
           {/* Mentor/Admin: Antrean Review LoI */}
           {(user.role === "MENTOR" || user.role === "ADMIN") && (
-            <section className="space-y-3">
+            <section id="tour-tasks-section" className="space-y-3">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em] flex items-center gap-2">
                 <PenLine
                   className="h-4 w-4 text-subtle-foreground"

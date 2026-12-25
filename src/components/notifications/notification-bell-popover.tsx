@@ -25,11 +25,17 @@ export function NotificationBellPopover({
   items: TopbarNotificationDTO[];
 }) {
   const [open, setOpen] = useState(false);
+  const [optimisticReadIds, setOptimisticReadIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [isPending, startTransition] = useTransition();
   const closeTimer = useRef<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const unreadCount = items.filter((i) => !i.isRead).length;
+  const resolvedItems = items.map((item) =>
+    optimisticReadIds.has(item.id) ? { ...item, isRead: true } : item
+  );
+  const unreadCount = resolvedItems.filter((i) => !i.isRead).length;
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +77,11 @@ export function NotificationBellPopover({
   }
 
   function handleMarkAll() {
+    setOptimisticReadIds((prev) => {
+      const next = new Set(prev);
+      for (const item of items) next.add(item.id);
+      return next;
+    });
     startTransition(async () => {
       await markAllNotificationsReadAction();
     });
@@ -79,6 +90,11 @@ export function NotificationBellPopover({
   function handleClickItem(id: string, isRead: boolean) {
     setOpen(false);
     if (!isRead) {
+      setOptimisticReadIds((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        return next;
+      });
       startTransition(async () => {
         await markNotificationReadAction(id);
       });
@@ -141,12 +157,12 @@ export function NotificationBellPopover({
           </div>
 
           <div className="max-h-[340px] overflow-y-auto divide-y divide-[var(--border-subtle)]">
-            {items.length === 0 ? (
+            {resolvedItems.length === 0 ? (
               <p className="px-4 py-8 text-center text-[12.5px] text-muted-foreground">
                 Belum ada notifikasi.
               </p>
             ) : (
-              items.map((n) => (
+              resolvedItems.map((n) => (
                 <Link
                   key={n.id}
                   href={n.targetUrl}

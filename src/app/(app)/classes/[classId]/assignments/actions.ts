@@ -15,6 +15,7 @@ import {
   type SubmissionStatus,
 } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { scheduleNotificationPrune } from "@/lib/notifications";
 import {
   extractPlainTextFromTiptap,
   type InlineCommentThread,
@@ -94,6 +95,7 @@ export async function createAssignmentAction(input: {
     );
   }
 
+  scheduleNotificationPrune();
   revalidatePath(`/classes/${input.classId}`);
   revalidatePath("/dashboard");
   return { ok: true as const, assignmentId };
@@ -236,6 +238,7 @@ export async function submitWritingAssignmentAction(input: {
     );
   }
 
+  scheduleNotificationPrune();
   revalidatePath(`/classes/${input.classId}`);
   revalidatePath(`/classes/${input.classId}/assignments/${input.assignmentId}`);
   revalidatePath("/dashboard");
@@ -296,6 +299,7 @@ export async function mentorReviewUpdateAction(input: {
     });
   }
 
+  scheduleNotificationPrune();
   revalidatePath(`/classes/${input.classId}`);
   revalidatePath(`/classes/${input.classId}/assignments/${input.assignmentId}`);
   revalidatePath("/dashboard");
@@ -330,6 +334,7 @@ export async function toggleChecklistItemAction(input: {
       );
   }
 
+  scheduleNotificationPrune();
   revalidatePath(`/classes/${input.classId}`);
   revalidatePath(`/classes/${input.classId}/assignments/${input.assignmentId}`);
   revalidatePath("/dashboard");

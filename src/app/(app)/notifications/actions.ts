@@ -1,9 +1,10 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb, notifications, users } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { scheduleNotificationPrune } from "@/lib/notifications";
 
 export async function markAllNotificationsReadAction() {
   const user = await requireUser();
@@ -12,17 +13,19 @@ export async function markAllNotificationsReadAction() {
     .update(notifications)
     .set({ isRead: true })
     .where(eq(notifications.userId, user.id));
+  scheduleNotificationPrune();
   revalidatePath("/", "layout");
   return { ok: true as const };
 }
 
 export async function markNotificationReadAction(id: string) {
-  await requireUser();
+  const user = await requireUser();
   const db = await getDb();
   await db
     .update(notifications)
     .set({ isRead: true })
-    .where(eq(notifications.id, id));
+    .where(and(eq(notifications.id, id), eq(notifications.userId, user.id)));
+  scheduleNotificationPrune();
   revalidatePath("/", "layout");
   return { ok: true as const };
 }

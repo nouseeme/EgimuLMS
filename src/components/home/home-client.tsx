@@ -1686,7 +1686,7 @@ export function HomeClient() {
                 href="https://github.com/nouseeme"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+                className="hover:text-foreground underline-offset-4 hover:underline transition-colors"
               >
                 Noufal Rizka
               </a>

@@ -126,8 +126,8 @@ export default function OpenGraphImage() {
             <span>•</span>
             <span>Bank Materi Terpusat</span>
           </div>
-          <span style={{ color: "#000000", fontWeight: 600 }}>
-            by Noufal Rizka
+          <span style={{ color: "#706c67", fontWeight: 500 }}>
+            lms.egimu.com
           </span>
         </div>
       </div>

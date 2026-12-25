@@ -479,14 +479,14 @@ export function LoginClient({
       </section>
 
       {/* Minimal footer */}
-      <footer className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px] text-subtle-foreground">
+      <footer className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-subtle-foreground/80">
         <span>
           © {new Date().getFullYear()} EgimuLMS · Created by{" "}
           <a
             href="https://github.com/nouseeme"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-foreground hover:text-primary underline-offset-4 hover:underline transition-colors"
+            className="hover:text-foreground underline-offset-4 hover:underline transition-colors"
           >
             Noufal Rizka
           </a>
