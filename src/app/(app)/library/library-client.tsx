@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpDown,
-  Check,
-  CheckCircle2,
   FileText,
   Filter,
   Layers,
@@ -29,7 +27,6 @@ export interface LibraryMaterialDTO {
   youtubeVideoId: string | null;
   createdAtIso: string;
   href: string;
-  isCompleted?: boolean;
 }
 
 export function ResourceLibraryClient({
@@ -236,36 +233,19 @@ export function ResourceLibraryClient({
                     <Link
                       key={item.id}
                       href={item.href}
-                      className={cn(
-                        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors",
-                        item.isCompleted &&
-                          "border-l-2 border-l-[var(--badge-green-fg)] pl-3"
-                      )}
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors"
                     >
                       <div className="flex items-start gap-3 min-w-0">
-                        {item.isCompleted ? (
-                          <CheckCircle2
-                            className="h-4 w-4 text-[var(--badge-green-fg)] mt-0.5 shrink-0"
-                            strokeWidth={2}
-                          />
-                        ) : (
-                          <FileText
-                            className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
-                            strokeWidth={1.6}
-                          />
-                        )}
+                        <FileText
+                          className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
+                          strokeWidth={1.6}
+                        />
                         <div className="min-w-0">
                           <p className="text-[14px] font-medium text-foreground sm:truncate leading-snug">
                             {item.title}
                           </p>
                           <p className="text-[12px] text-subtle-foreground mt-0.5">
                             {item.authorName}
-                            {item.isCompleted && (
-                              <span className="text-[var(--badge-green-fg)]">
-                                {" "}
-                                · Sudah dibaca
-                              </span>
-                            )}
                           </p>
                         </div>
                       </div>
@@ -305,15 +285,6 @@ export function ResourceLibraryClient({
                             <Play className="h-4 w-4 fill-current ml-0.5" />
                           </span>
                         </div>
-                        {item.isCompleted && (
-                          <>
-                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border border-[var(--badge-green-border)] px-1.5 py-0.5 text-[11px] font-medium">
-                              <Check className="h-3 w-3" strokeWidth={2.2} />
-                              Ditonton
-                            </span>
-                            <div className="absolute bottom-0 inset-x-0 h-1 bg-[var(--badge-green-fg)]" />
-                          </>
-                        )}
                       </div>
                       <div className="p-3 space-y-1.5">
                         <p className="text-[13.5px] font-medium text-foreground line-clamp-2 leading-snug">

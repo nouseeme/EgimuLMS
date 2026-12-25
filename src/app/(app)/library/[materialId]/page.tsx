@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { comments, getDb, materialProgress, materials, users } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { BackIconButton } from "@/components/ui/back-icon-button";
@@ -20,7 +20,7 @@ export default async function LibraryMaterialDetailPage({
   const { materialId } = await params;
   const db = await getDb();
 
-  const [[mat], matComments, allUsers] = await Promise.all([
+  const [[mat], matComments, allUsers, [myProg]] = await Promise.all([
     db.select().from(materials).where(eq(materials.id, materialId)).limit(1),
     db
       .select()
@@ -28,14 +28,22 @@ export default async function LibraryMaterialDetailPage({
       .where(eq(comments.materialId, materialId))
       .orderBy(asc(comments.createdAt)),
     db.select().from(users),
+    db
+      .select({ materialId: materialProgress.materialId })
+      .from(materialProgress)
+      .where(
+        and(
+          eq(materialProgress.userId, user.id),
+          eq(materialProgress.materialId, materialId)
+        )
+      )
+      .limit(1),
   ]);
 
   if (!mat) notFound();
 
-  await db
-    .insert(materialProgress)
-    .values({ userId: user.id, materialId: mat.id })
-    .onConflictDoNothing();
+  const initialCompleted = Boolean(myProg);
+  const videoIframeId = `yt-player-${mat.id}`;
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
   const author = userMap.get(mat.authorId);
@@ -95,18 +103,22 @@ export default async function LibraryMaterialDetailPage({
           </div>
         </div>
 
-        <MaterialProgressToggle
-          materialId={mat.id}
-          materialType={mat.type}
-          initialCompleted={true}
-          revalidateTargets={["/library"]}
-        />
+        {user.role === "MENTEE" && (
+          <MaterialProgressToggle
+            materialId={mat.id}
+            materialType={mat.type}
+            initialCompleted={initialCompleted}
+            revalidateTargets={["/library"]}
+            videoIframeId={mat.type === "VIDEO" ? videoIframeId : undefined}
+          />
+        )}
       </div>
 
       {mat.type === "VIDEO" && mat.youtubeVideoId && (
         <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-secondary">
           <iframe
-            src={`https://www.youtube.com/embed/${mat.youtubeVideoId}`}
+            id={videoIframeId}
+            src={`https://www.youtube.com/embed/${mat.youtubeVideoId}?enablejsapi=1`}
             title={mat.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

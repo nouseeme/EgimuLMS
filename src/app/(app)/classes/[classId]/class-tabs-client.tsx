@@ -729,21 +729,25 @@ export function ClassTabsClient({
                     (doneCount / textMaterials.length) * 100
                   );
                   return (
-                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="text-muted-foreground">
-                          Progres materi bacaan
-                        </span>
-                        <span className="font-medium text-foreground tabular-nums">
-                          {doneCount}/{textMaterials.length} selesai ({pct}%)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                    <div className="flex items-center gap-3 text-[12px]">
+                      <span className="text-subtle-foreground shrink-0">
+                        Progres materi
+                      </span>
+                      <div className="flex-1 h-1 rounded-full bg-border/80 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-[var(--badge-green-fg)] transition-[width] duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
+                      <span className="font-medium text-foreground tabular-nums shrink-0">
+                        {doneCount}/{textMaterials.length} ({pct}%)
+                      </span>
+                      {pct >= 90 && (
+                        <Badge tone="green">
+                          <Check className="h-3 w-3" strokeWidth={2.2} />
+                          Selesai
+                        </Badge>
+                      )}
                     </div>
                   );
                 }
@@ -756,21 +760,19 @@ export function ClassTabsClient({
                   );
                   const avgPct = Math.round((totalDone / totalPossible) * 100);
                   return (
-                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="text-muted-foreground">
-                          Rata-rata penyelesaian materi kelas
-                        </span>
-                        <span className="font-medium text-foreground tabular-nums">
-                          {avgPct}% ({mentees.length} mentee)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                    <div className="flex items-center gap-3 text-[12px]">
+                      <span className="text-subtle-foreground shrink-0">
+                        Rata-rata kelas
+                      </span>
+                      <div className="flex-1 h-1 rounded-full bg-border/80 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-primary transition-[width] duration-300"
                           style={{ width: `${avgPct}%` }}
                         />
                       </div>
+                      <span className="font-medium text-foreground tabular-nums shrink-0">
+                        {avgPct}% · {mentees.length} mentee
+                      </span>
                     </div>
                   );
                 }
@@ -819,10 +821,54 @@ export function ClassTabsClient({
                                 </span>
                               )}
                             </p>
+                            {isStaff && mentees.length > 0 && (
+                              <div className="mt-1.5 flex items-center gap-2 max-w-[200px]">
+                                <div className="flex-1 h-1 rounded-full bg-border/80 overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-primary transition-[width] duration-300"
+                                    style={{
+                                      width: `${Math.round((m.completedMenteeIds.length / mentees.length) * 100)}%`,
+                                    }}
+                                  />
+                                </div>
+                                <span className="text-[10.5px] text-subtle-foreground tabular-nums">
+                                  {Math.round(
+                                    (m.completedMenteeIds.length /
+                                      mentees.length) *
+                                      100
+                                  )}
+                                  %
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </Link>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0">
+                          {!isStaff && m.completedMenteeIds.length > 0 && (
+                            <div
+                              className="flex items-center gap-1.5"
+                              title="Teman sekelas yang sudah membaca"
+                            >
+                              <div className="flex -space-x-1.5">
+                                {mentees
+                                  .filter((mt) => doneSet.has(mt.id))
+                                  .slice(0, 3)
+                                  .map((mt) => (
+                                    <Avatar
+                                      key={mt.id}
+                                      name={mt.name}
+                                      image={mt.image}
+                                      size="xs"
+                                      className="ring-2 ring-background"
+                                    />
+                                  ))}
+                              </div>
+                              <span className="text-[11.5px] text-subtle-foreground whitespace-nowrap">
+                                {m.completedMenteeIds.length} selesai
+                              </span>
+                            </div>
+                          )}
                           {isStaff && mentees.length > 0 && (
                             <button
                               type="button"
@@ -902,21 +948,25 @@ export function ClassTabsClient({
                     (doneCount / videoMaterials.length) * 100
                   );
                   return (
-                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="text-muted-foreground">
-                          Progres video &amp; rekaman
-                        </span>
-                        <span className="font-medium text-foreground tabular-nums">
-                          {doneCount}/{videoMaterials.length} ditonton ({pct}%)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                    <div className="flex items-center gap-3 text-[12px]">
+                      <span className="text-subtle-foreground shrink-0">
+                        Progres video
+                      </span>
+                      <div className="flex-1 h-1 rounded-full bg-border/80 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-[var(--badge-green-fg)] transition-[width] duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
+                      <span className="font-medium text-foreground tabular-nums shrink-0">
+                        {doneCount}/{videoMaterials.length} ({pct}%)
+                      </span>
+                      {pct >= 90 && (
+                        <Badge tone="green">
+                          <Check className="h-3 w-3" strokeWidth={2.2} />
+                          Selesai
+                        </Badge>
+                      )}
                     </div>
                   );
                 }
@@ -929,21 +979,19 @@ export function ClassTabsClient({
                   );
                   const avgPct = Math.round((totalDone / totalPossible) * 100);
                   return (
-                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="text-muted-foreground">
-                          Rata-rata video ditonton kelas
-                        </span>
-                        <span className="font-medium text-foreground tabular-nums">
-                          {avgPct}% ({mentees.length} mentee)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                    <div className="flex items-center gap-3 text-[12px]">
+                      <span className="text-subtle-foreground shrink-0">
+                        Rata-rata kelas
+                      </span>
+                      <div className="flex-1 h-1 rounded-full bg-border/80 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-primary transition-[width] duration-300"
                           style={{ width: `${avgPct}%` }}
                         />
                       </div>
+                      <span className="font-medium text-foreground tabular-nums shrink-0">
+                        {avgPct}% · {mentees.length} mentee
+                      </span>
                     </div>
                   );
                 }
@@ -989,13 +1037,36 @@ export function ClassTabsClient({
                             </>
                           )}
                         </div>
-                        <div className="p-3 space-y-1">
+                        <div className="p-3 space-y-1.5">
                           <p className="text-[13.5px] font-medium text-foreground line-clamp-2 leading-snug">
                             {v.title}
                           </p>
-                          <p className="text-[12px] text-subtle-foreground">
-                            {v.authorName}
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[12px] text-subtle-foreground truncate">
+                              {v.authorName}
+                            </p>
+                            {!isStaff && v.completedMenteeIds.length > 0 && (
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="flex -space-x-1.5">
+                                  {mentees
+                                    .filter((mt) => doneSet.has(mt.id))
+                                    .slice(0, 3)
+                                    .map((mt) => (
+                                      <Avatar
+                                        key={mt.id}
+                                        name={mt.name}
+                                        image={mt.image}
+                                        size="xs"
+                                        className="ring-2 ring-background"
+                                      />
+                                    ))}
+                                </div>
+                                <span className="text-[11px] text-subtle-foreground">
+                                  {v.completedMenteeIds.length} selesai
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </Link>
 
@@ -1006,19 +1077,29 @@ export function ClassTabsClient({
                             onClick={() =>
                               setOpenMatProgressId(showBreakdown ? null : v.id)
                             }
-                            className="w-full flex items-center justify-between text-[11.5px] text-muted-foreground hover:text-foreground cursor-pointer"
+                            className="w-full space-y-1.5 text-left cursor-pointer"
                           >
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="h-3 w-3" strokeWidth={1.6} />
-                              Ditonton {v.completedMenteeIds.length}/
-                              {mentees.length} mentee
-                            </span>
-                            <ChevronDown
-                              className={cn(
-                                "h-3.5 w-3.5 transition-transform",
-                                showBreakdown && "rotate-180"
-                              )}
-                            />
+                            <div className="flex items-center justify-between text-[11.5px] text-muted-foreground hover:text-foreground">
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="h-3 w-3" strokeWidth={1.6} />
+                                Ditonton {v.completedMenteeIds.length}/
+                                {mentees.length} mentee
+                              </span>
+                              <ChevronDown
+                                className={cn(
+                                  "h-3.5 w-3.5 transition-transform",
+                                  showBreakdown && "rotate-180"
+                                )}
+                              />
+                            </div>
+                            <div className="h-1 w-full rounded-full bg-border/80 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-primary transition-[width] duration-300"
+                                style={{
+                                  width: `${Math.round((v.completedMenteeIds.length / mentees.length) * 100)}%`,
+                                }}
+                              />
+                            </div>
                           </button>
                           {showBreakdown && (
                             <div className="flex flex-wrap gap-1 pt-1">

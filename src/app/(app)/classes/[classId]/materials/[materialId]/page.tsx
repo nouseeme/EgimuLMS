@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import {
   classes,
   classMembers,
@@ -28,25 +28,33 @@ export default async function MaterialDetailPage({
   const { classId, materialId } = await params;
   const db = await getDb();
 
-  const [[cls], [mat], matComments, members, allUsers] = await Promise.all([
-    db.select().from(classes).where(eq(classes.id, classId)).limit(1),
-    db.select().from(materials).where(eq(materials.id, materialId)).limit(1),
-    db
-      .select()
-      .from(comments)
-      .where(eq(comments.materialId, materialId))
-      .orderBy(asc(comments.createdAt)),
-    db.select().from(classMembers).where(eq(classMembers.classId, classId)),
-    db.select().from(users),
-  ]);
+  const [[cls], [mat], matComments, members, allUsers, [myProg]] =
+    await Promise.all([
+      db.select().from(classes).where(eq(classes.id, classId)).limit(1),
+      db.select().from(materials).where(eq(materials.id, materialId)).limit(1),
+      db
+        .select()
+        .from(comments)
+        .where(eq(comments.materialId, materialId))
+        .orderBy(asc(comments.createdAt)),
+      db.select().from(classMembers).where(eq(classMembers.classId, classId)),
+      db.select().from(users),
+      db
+        .select({ materialId: materialProgress.materialId })
+        .from(materialProgress)
+        .where(
+          and(
+            eq(materialProgress.userId, user.id),
+            eq(materialProgress.materialId, materialId)
+          )
+        )
+        .limit(1),
+    ]);
 
   if (!cls || !mat) notFound();
 
-  // Automatically record that this user has opened the material/video (lightweight idempotent insert)
-  await db
-    .insert(materialProgress)
-    .values({ userId: user.id, materialId: mat.id })
-    .onConflictDoNothing();
+  const initialCompleted = Boolean(myProg);
+  const videoIframeId = `yt-player-${mat.id}`;
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
   const author = userMap.get(mat.authorId);
@@ -105,18 +113,22 @@ export default async function MaterialDetailPage({
           </div>
         </div>
 
-        <MaterialProgressToggle
-          materialId={mat.id}
-          materialType={mat.type}
-          initialCompleted={true}
-          revalidateTargets={[`/classes/${cls.id}`]}
-        />
+        {user.role === "MENTEE" && (
+          <MaterialProgressToggle
+            materialId={mat.id}
+            materialType={mat.type}
+            initialCompleted={initialCompleted}
+            revalidateTargets={[`/classes/${cls.id}`]}
+            videoIframeId={mat.type === "VIDEO" ? videoIframeId : undefined}
+          />
+        )}
       </div>
 
       {mat.type === "VIDEO" && mat.youtubeVideoId && (
         <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-secondary">
           <iframe
-            src={`https://www.youtube.com/embed/${mat.youtubeVideoId}`}
+            id={videoIframeId}
+            src={`https://www.youtube.com/embed/${mat.youtubeVideoId}?enablejsapi=1`}
             title={mat.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
