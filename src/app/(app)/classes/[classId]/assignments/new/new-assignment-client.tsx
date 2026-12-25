@@ -20,6 +20,7 @@ export function NewAssignmentClient({ classId }: { classId: string }) {
   const [type, setType] = useState<"WRITING" | "CHECKLIST">("WRITING");
   const [title, setTitle] = useState("");
   const [dueDateStr, setDueDateStr] = useState("");
+  const [dueTimeStr, setDueTimeStr] = useState("23:59");
   const [instructionDoc, setInstructionDoc] = useState<JSONContent>(EMPTY_DOC);
   const [useTemplate, setUseTemplate] = useState(false);
   const [templateDoc, setTemplateDoc] = useState<JSONContent>(EMPTY_DOC);
@@ -39,7 +40,9 @@ export function NewAssignmentClient({ classId }: { classId: string }) {
           type === "CHECKLIST"
             ? checklistTitles.map((t) => t.trim()).filter(Boolean)
             : [],
-        dueDateIso: dueDateStr ? new Date(dueDateStr).toISOString() : null,
+        dueDateIso: dueDateStr
+          ? new Date(`${dueDateStr}T${dueTimeStr || "23:59"}:00`).toISOString()
+          : null,
       });
       if (!res.ok) {
         toast.error(res.error);
@@ -66,7 +69,7 @@ export function NewAssignmentClient({ classId }: { classId: string }) {
       {/* Type selector */}
       <div className="grid grid-cols-2 gap-2.5">
         {[
-          { id: "WRITING", label: "Tugas Menulis (Dokumen / LoI)", icon: PenLine },
+          { id: "WRITING", label: "Tugas Menulis", icon: PenLine },
           { id: "CHECKLIST", label: "Tugas Checklist", icon: ListChecks },
         ].map((item) => {
           const Icon = item.icon;
@@ -90,7 +93,7 @@ export function NewAssignmentClient({ classId }: { classId: string }) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <label className="sm:col-span-2 block space-y-1.5">
           <span className="block text-[12.5px] font-medium text-foreground">
             Judul Tugas
@@ -98,18 +101,29 @@ export function NewAssignmentClient({ classId }: { classId: string }) {
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Contoh: Draft Letter of Intent — Paragraf 1–3"
+            placeholder="Contoh: Esai Motivasi, CV, atau Proposal Riset"
             required
           />
         </label>
         <label className="block space-y-1.5">
           <span className="block text-[12.5px] font-medium text-foreground">
-            Tenggat (Opsional)
+            Tanggal Deadline
           </span>
           <Input
             type="date"
             value={dueDateStr}
             onChange={(e) => setDueDateStr(e.target.value)}
+          />
+        </label>
+        <label className="block space-y-1.5">
+          <span className="block text-[12.5px] font-medium text-foreground">
+            Jam Deadline
+          </span>
+          <Input
+            type="time"
+            value={dueTimeStr}
+            disabled={!dueDateStr}
+            onChange={(e) => setDueTimeStr(e.target.value)}
           />
         </label>
       </div>

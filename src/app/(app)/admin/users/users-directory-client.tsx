@@ -260,41 +260,47 @@ export function UsersDirectoryClient({
 
       {/* Separated Views Tab Bar + Clean Responsive Toolbar */}
       <div className="space-y-3">
-        <div
-          role="tablist"
-          aria-label="Kategori pengguna"
-          className="flex items-center gap-1 border-b border-border overflow-x-auto no-scrollbar"
-        >
-          {[
-            { id: "mentors", label: `Mentor (${mentors.length})` },
-            { id: "mentees", label: `Mentee (${mentees.length})` },
-            { id: "admins", label: `Admin (${admins.length})` },
-            { id: "whitelist", label: `Daftar Akses (${whitelist.length})` },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={cn(
-                  "px-3 py-2 text-[13.5px] border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer",
-                  active
-                    ? "border-foreground font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="relative border-b border-border">
+          <div
+            role="tablist"
+            aria-label="Kategori pengguna"
+            className="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar pr-6 sm:pr-0"
+          >
+            {[
+              { id: "mentors", label: `Mentor (${mentors.length})` },
+              { id: "mentees", label: `Mentee (${mentees.length})` },
+              { id: "admins", label: `Admin (${admins.length})` },
+              { id: "whitelist", label: `Daftar Akses (${whitelist.length})` },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                  className={cn(
+                    "px-3 py-2.5 sm:py-2 text-[13.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer",
+                    active
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-7 bg-gradient-to-l from-background to-transparent"
+          />
         </div>
 
         {/* Responsive Filter · Group · Sort · Search */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <div className="relative flex items-center col-span-2 sm:w-[210px] sm:order-last sm:ml-auto">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
+          <div className="relative flex items-center col-span-3 sm:w-[210px] sm:order-last sm:ml-auto">
             <Search
               className="h-3.5 w-3.5 text-subtle-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={1.6}
@@ -304,7 +310,7 @@ export function UsersDirectoryClient({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama, email..."
               aria-label="Cari pengguna"
-              className="h-8 pl-7 pr-2.5 w-full text-[12.5px]"
+              className="h-9 sm:h-8 pl-7 pr-2.5 w-full text-[12.5px]"
             />
           </div>
 
@@ -315,7 +321,7 @@ export function UsersDirectoryClient({
                 <Select
                   value={mentorFilter}
                   onChange={(e) => setMentorFilter(e.target.value)}
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Filter status beasiswa mentor"
                 >
                   <option value="ALL">Semua Beasiswa</option>
@@ -332,7 +338,7 @@ export function UsersDirectoryClient({
                   onChange={(e) =>
                     setMentorGroup(e.target.value as typeof mentorGroup)
                   }
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Group mentor"
                 >
                   <option value="domicile">Group: Domisili</option>
@@ -340,14 +346,14 @@ export function UsersDirectoryClient({
                   <option value="none">Tanpa Group</option>
                 </Select>
               </div>
-              <div className="flex items-center gap-1.5 col-span-2 sm:col-span-1 min-w-0 sm:w-[162px]">
+              <div className="flex items-center gap-1.5 min-w-0 sm:w-[162px]">
                 <ArrowUpDown className="h-3.5 w-3.5 text-subtle-foreground shrink-0 hidden sm:block" strokeWidth={1.6} />
                 <Select
                   value={mentorSort}
                   onChange={(e) =>
                     setMentorSort(e.target.value as typeof mentorSort)
                   }
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Urutkan mentor"
                 >
                   <option value="hours">Sort: Jam Mengajar</option>
@@ -364,7 +370,7 @@ export function UsersDirectoryClient({
                 <Select
                   value={menteeFilter}
                   onChange={(e) => setMenteeFilter(e.target.value)}
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Filter target beasiswa mentee"
                 >
                   <option value="ALL">Semua Target</option>
@@ -379,7 +385,7 @@ export function UsersDirectoryClient({
                   onChange={(e) =>
                     setMenteeGroup(e.target.value as typeof menteeGroup)
                   }
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Group mentee"
                 >
                   <option value="class">Group: Kelas</option>
@@ -388,14 +394,14 @@ export function UsersDirectoryClient({
                   <option value="none">Tanpa Group</option>
                 </Select>
               </div>
-              <div className="flex items-center gap-1.5 col-span-2 sm:col-span-1 min-w-0 sm:w-[162px]">
+              <div className="flex items-center gap-1.5 min-w-0 sm:w-[162px]">
                 <ArrowUpDown className="h-3.5 w-3.5 text-subtle-foreground shrink-0 hidden sm:block" strokeWidth={1.6} />
                 <Select
                   value={menteeSort}
                   onChange={(e) =>
                     setMenteeSort(e.target.value as typeof menteeSort)
                   }
-                  className="h-8 text-[12px] py-0"
+                  className="h-9 sm:h-8 text-[12px] py-0"
                   aria-label="Urutkan mentee"
                 >
                   <option value="name">Sort: Nama (A-Z)</option>
@@ -418,7 +424,92 @@ export function UsersDirectoryClient({
                   {rows.length}
                 </span>
               </div>
-              <div className="overflow-x-auto border-y border-border">
+
+              {/* Mobile mentor cards */}
+              <div className="md:hidden space-y-2.5">
+                {rows.map((m) => (
+                  <div
+                    key={m.id}
+                    className="rounded-[var(--radius)] border border-border bg-background p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar name={m.name} image={m.image} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-[13.5px] font-semibold text-foreground truncate">
+                            {m.name}
+                          </p>
+                          <p className="text-[11.5px] text-subtle-foreground truncate">
+                            {m.email}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge
+                        tone={
+                          m.scholarshipStatus === "YTB"
+                            ? "blue"
+                            : m.scholarshipStatus === "TDV"
+                              ? "green"
+                              : "gray"
+                        }
+                        className="shrink-0"
+                      >
+                        {m.scholarshipStatus || "Belum diisi"}
+                      </Badge>
+                    </div>
+
+                    <div className="text-[12px] text-muted-foreground space-y-0.5">
+                      <p className="text-foreground">
+                        {m.university || "—"}
+                        {m.major ? ` · ${m.major}` : ""}
+                      </p>
+                      <p>
+                        {m.classNames.length > 0
+                          ? m.classNames.join(", ")
+                          : "Belum ada kelas"}{" "}
+                        ·{" "}
+                        <span className="font-semibold text-foreground">
+                          {m.totalHours} jam
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                      <div className="w-[120px]">
+                        <Select
+                          value="MENTOR"
+                          disabled={isPending}
+                          onChange={(e) =>
+                            handleChangeRole(
+                              m.id,
+                              m.name,
+                              e.target.value as UserRole
+                            )
+                          }
+                          className="h-9 text-[12px] py-0"
+                          aria-label={`Ubah role ${m.name}`}
+                        >
+                          <option value="MENTEE">Mentee</option>
+                          <option value="MENTOR">Mentor</option>
+                          <option value="ADMIN">Admin</option>
+                        </Select>
+                      </div>
+                      <Link
+                        href={`/dashboard?inspectUserId=${m.id}`}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "h-9"
+                        )}
+                      >
+                        <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
+                        Inspect
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto border-y border-border">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="border-b border-border text-[11.5px] font-medium text-subtle-foreground">
@@ -533,7 +624,92 @@ export function UsersDirectoryClient({
                   {rows.length}
                 </span>
               </div>
-              <div className="overflow-x-auto border-y border-border">
+
+              {/* Mobile mentee cards */}
+              <div className="md:hidden space-y-2.5">
+                {rows.map((m) => (
+                  <div
+                    key={m.id}
+                    className="rounded-[var(--radius)] border border-border bg-background p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar name={m.name} image={m.image} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-[13.5px] font-semibold text-foreground truncate">
+                            {m.name}
+                          </p>
+                          <p className="text-[11.5px] text-subtle-foreground truncate">
+                            {m.email}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge
+                        tone={m.hasCompletedOnboarding ? "green" : "amber"}
+                        className="shrink-0"
+                      >
+                        {m.hasCompletedOnboarding ? "Aktif" : "Onboarding"}
+                      </Badge>
+                    </div>
+
+                    <div className="text-[12px] text-muted-foreground space-y-1">
+                      <p className="text-foreground">
+                        {m.schoolOrUniversity || "—"}
+                        {m.educationLevel ? ` · ${m.educationLevel}` : ""}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          tone={
+                            m.targetScholarship === "YTB"
+                              ? "blue"
+                              : m.targetScholarship === "TDV"
+                                ? "green"
+                                : "gray"
+                          }
+                        >
+                          {m.targetScholarship || "—"}
+                        </Badge>
+                        {m.targetDegree && <span>{m.targetDegree}</span>}
+                        {m.lastGrade && <span>· Nilai {m.lastGrade}</span>}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                      <div className="w-[120px]">
+                        <Select
+                          value="MENTEE"
+                          disabled={isPending}
+                          onChange={(e) =>
+                            handleChangeRole(
+                              m.id,
+                              m.name,
+                              e.target.value as UserRole
+                            )
+                          }
+                          className="h-9 text-[12px] py-0"
+                          aria-label={`Ubah role ${m.name}`}
+                        >
+                          <option value="MENTEE">Mentee</option>
+                          <option value="MENTOR">Mentor</option>
+                          <option value="ADMIN">Admin</option>
+                        </Select>
+                      </div>
+                      <Link
+                        href={`/dashboard?inspectUserId=${m.id}`}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "h-9"
+                        )}
+                      >
+                        <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
+                        Inspect
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto border-y border-border">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="border-b border-border text-[11.5px] font-medium text-subtle-foreground">
@@ -725,7 +901,58 @@ export function UsersDirectoryClient({
 
       {/* Tab 4: Whitelist */}
       {activeTab === "whitelist" && (
-        <div className="overflow-x-auto border-y border-border">
+        <>
+          <div className="md:hidden space-y-2.5">
+            {filteredWhitelist.map((w) => (
+              <div
+                key={w.id}
+                className="rounded-[var(--radius)] border border-border bg-background p-3.5 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[13.5px] font-medium text-foreground break-all">
+                    {w.email}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={isPending}
+                    onClick={() => handleRemoveWhitelist(w.id)}
+                    aria-label={`Hapus ${w.email} dari daftar akses`}
+                    className="h-8 w-8 shrink-0 -mr-1 -mt-1"
+                  >
+                    <Trash2 className="h-4 w-4" strokeWidth={1.6} />
+                  </Button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge
+                    tone={
+                      w.role === "ADMIN"
+                        ? "purple"
+                        : w.role === "MENTOR"
+                          ? "blue"
+                          : "green"
+                    }
+                  >
+                    {w.role === "ADMIN"
+                      ? "Admin"
+                      : w.role === "MENTOR"
+                        ? "Mentor"
+                        : "Mentee"}
+                  </Badge>
+                  <Badge tone={w.registered ? "green" : "amber"}>
+                    {w.registered ? "Sudah Login" : "Menunggu Login"}
+                  </Badge>
+                </div>
+                {w.defaultClassNames.length > 0 && (
+                  <p className="text-[12px] text-muted-foreground">
+                    Kelas: {w.defaultClassNames.join(", ")}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto border-y border-border">
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-border text-[11.5px] font-medium text-subtle-foreground">
@@ -785,6 +1012,7 @@ export function UsersDirectoryClient({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

@@ -27,6 +27,7 @@ import { requireUser } from "@/lib/auth";
 import { resolveEffectiveUser } from "@/lib/inspect";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { DeadlineBadge } from "@/components/ui/deadline-badge";
 import { InspectModeBanner } from "@/components/layout/inspect-banner";
 import { OnboardingTour } from "@/components/layout/onboarding-tour";
 import {
@@ -97,6 +98,7 @@ export default async function DashboardPage({
         classId: assignments.classId,
         type: assignments.type,
         title: assignments.title,
+        dueDateUtc: assignments.dueDateUtc,
       })
       .from(assignments),
     db
@@ -208,11 +210,13 @@ export default async function DashboardPage({
     label: string;
     tone: "amber" | "blue" | "gray";
     href: string;
+    dueDateIso: string | null;
   }[] = [];
 
   if (user.role === "MENTEE") {
     const myAsgs = allAssignments.filter((a) => myClassIds.has(a.classId));
     for (const asg of myAsgs) {
+      const dueDateIso = asg.dueDateUtc ? asg.dueDateUtc.toISOString() : null;
       if (asg.type === "WRITING") {
         const sub = allSubmissions.find(
           (s) => s.assignmentId === asg.id && s.menteeId === user.id
@@ -236,6 +240,7 @@ export default async function DashboardPage({
                   ? "blue"
                   : "gray",
             href: `/classes/${asg.classId}/assignments/${asg.id}`,
+            dueDateIso,
           });
         }
       } else {
@@ -253,6 +258,7 @@ export default async function DashboardPage({
             label: `${unchecked.length} item tersisa`,
             tone: "gray",
             href: `/classes/${asg.classId}/assignments/${asg.id}`,
+            dueDateIso,
           });
         }
       }
@@ -449,9 +455,14 @@ export default async function DashboardPage({
                       href={t.href}
                       className="flex items-center justify-between gap-3 py-3 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors"
                     >
-                      <span className="text-[13.5px] font-medium text-foreground truncate">
-                        {t.title}
-                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <span className="block text-[13.5px] font-medium text-foreground truncate">
+                          {t.title}
+                        </span>
+                        {t.dueDateIso && (
+                          <DeadlineBadge dueDateIso={t.dueDateIso} compact />
+                        )}
+                      </div>
                       <Badge tone={t.tone}>{t.label}</Badge>
                     </Link>
                   ))}
@@ -460,7 +471,7 @@ export default async function DashboardPage({
             </section>
           )}
 
-          {/* Mentor/Admin: Antrean Review LoI */}
+          {/* Mentor/Admin: Antrean Review Tugas */}
           {(user.role === "MENTOR" || user.role === "ADMIN") && (
             <section id="tour-tasks-section" className="space-y-3">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em] flex items-center gap-2">
@@ -468,7 +479,7 @@ export default async function DashboardPage({
                   className="h-4 w-4 text-subtle-foreground"
                   strokeWidth={1.6}
                 />
-                Antrean Review LoI ({reviewQueue.length})
+                Antrean Review Tugas ({reviewQueue.length})
               </h2>
               {reviewQueue.length === 0 ? (
                 <p className="text-[13px] text-muted-foreground py-3 border-t border-border">

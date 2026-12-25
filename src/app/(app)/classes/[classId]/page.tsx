@@ -9,6 +9,7 @@ import {
   classMembers,
   classSessions,
   getDb,
+  materialProgress,
   materials,
   menteeProfiles,
   sessionSlotAttendance,
@@ -85,6 +86,7 @@ export default async function ClassDetailPage({
           type: assignments.type,
           title: assignments.title,
           description: assignments.description,
+          dueDateUtc: assignments.dueDateUtc,
         })
         .from(assignments)
         .where(eq(assignments.classId, classId))
@@ -141,7 +143,7 @@ export default async function ClassDetailPage({
   const slotIds = slots.map((s) => s.id);
   const chkItemIds = chkItemRows.map((c) => c.id);
 
-  const [attendanceRows, chkCompRows] = await Promise.all([
+  const [attendanceRows, chkCompRows, matProgRows] = await Promise.all([
     slotIds.length > 0
       ? db
           .select()
@@ -153,6 +155,15 @@ export default async function ClassDetailPage({
           .select()
           .from(checklistCompletions)
           .where(inArray(checklistCompletions.checklistItemId, chkItemIds))
+      : [],
+    matIds.length > 0
+      ? db
+          .select({
+            userId: materialProgress.userId,
+            materialId: materialProgress.materialId,
+          })
+          .from(materialProgress)
+          .where(inArray(materialProgress.materialId, matIds))
       : [],
   ]);
 
@@ -208,21 +219,40 @@ export default async function ClassDetailPage({
       return aTime - bTime;
     });
 
+  const classMenteeIdSet = new Set(
+    members.filter((m) => m.roleInClass === "MENTEE").map((m) => m.userId)
+  );
+  const completedByMaterial = new Map<string, string[]>();
+  for (const row of matProgRows) {
+    const list = completedByMaterial.get(row.materialId) ?? [];
+    list.push(row.userId);
+    completedByMaterial.set(row.materialId, list);
+  }
+
   const materialDTOs: ClassMaterialDTO[] = matLinks
     .map((l) => matMap.get(l.materialId))
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
-    .map((m) => ({
-      id: m.id,
-      type: m.type,
-      title: m.title,
-      authorName: userMap.get(m.authorId)?.name ?? "Mentor",
-      tags: m.tags,
-      youtubeVideoId: m.youtubeVideoId,
-      isShared: m.isShared,
-    }));
+    .map((m) => {
+      const userIds = completedByMaterial.get(m.id) ?? [];
+      const completedMenteeIds = userIds.filter((uid) =>
+        classMenteeIdSet.has(uid)
+      );
+      return {
+        id: m.id,
+        type: m.type,
+        title: m.title,
+        authorName: userMap.get(m.authorId)?.name ?? "Mentor",
+        tags: m.tags,
+        youtubeVideoId: m.youtubeVideoId,
+        isShared: m.isShared,
+        isCompletedByMe: userIds.includes(user.id),
+        completedMenteeIds,
+      };
+    });
 
   const isStaff = user.role === "MENTOR" || user.role === "ADMIN";
   const assignmentDTOs: ClassAssignmentDTO[] = classAsgs.map((a) => {
+    const dueDateIso = a.dueDateUtc ? a.dueDateUtc.toISOString() : null;
     if (a.type === "WRITING") {
       if (isStaff) {
         const subs = subRows.filter((s) => s.assignmentId === a.id);
@@ -234,6 +264,8 @@ export default async function ClassDetailPage({
           type: a.type,
           title: a.title,
           description: a.description,
+          dueDateIso,
+          isCompletedByMe: false,
           statusLabel:
             submittedCount > 0
               ? `${submittedCount} Perlu Review`
@@ -265,6 +297,8 @@ export default async function ClassDetailPage({
         type: a.type,
         title: a.title,
         description: a.description,
+        dueDateIso,
+        isCompletedByMe: st === "APPROVED",
         statusLabel: statusLabelMap[st] ?? st,
         statusTone: tone,
       };
@@ -276,13 +310,16 @@ export default async function ClassDetailPage({
         (c) => c.checklistItemId === i.id && c.userId === user.id
       )
     ).length;
+    const allDone = doneByMe === items.length && items.length > 0;
     return {
       id: a.id,
       type: a.type,
       title: a.title,
       description: a.description,
+      dueDateIso,
+      isCompletedByMe: allDone,
       statusLabel: `Checklist ${doneByMe}/${items.length}`,
-      statusTone: doneByMe === items.length && items.length > 0 ? "green" : "gray",
+      statusTone: allDone ? "green" : "gray",
     };
   });
 
@@ -318,7 +355,7 @@ export default async function ClassDetailPage({
     });
 
   return (
-    <div className="max-w-[960px] mx-auto px-6 py-8 space-y-6 egimu-panel-enter">
+    <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 egimu-panel-enter">
       <div className="space-y-1.5">
         <div className="flex items-center gap-2">
           <Badge
@@ -336,7 +373,7 @@ export default async function ClassDetailPage({
             {mentees.length} mentee · {sessions.length} sesi
           </span>
         </div>
-        <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
+        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight">
           {cls.name}
         </h1>
         {cls.description && (

@@ -35,13 +35,13 @@ function buildSteps(role: UserRole): DriveStep[] {
           selector: "#tour-tasks-section",
           title: "Tugas yang Belum Selesai",
           description:
-            "Seluruh tugas menulis (LoI/esai) dan tugas checklist yang masih perlu kamu kerjakan akan tampil di sini.",
+            "Seluruh tugas menulis (esai, CV, proposal, dll.) dan tugas checklist yang masih perlu kamu kerjakan akan tampil di sini.",
         }
       : {
           selector: "#tour-tasks-section",
           title: "Tulisan Mentee yang Menunggu Review",
           description:
-            "Saat mentee mengumpulkan tulisan LoI atau pembaruan revisinya, daftarnya akan langsung tampil di sini.",
+            "Saat mentee mengumpulkan tugas menulis atau pembaruan revisinya, daftarnya akan langsung tampil di sini.",
         },
     {
       selector: "#tour-classes-section",

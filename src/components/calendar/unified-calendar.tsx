@@ -207,8 +207,8 @@ export function UnifiedCalendar({
 
   const selectedDayLabel = useMemo(() => {
     const [y, m, d] = selectedDayKey.split("-").map(Number);
-    if (!y || !m || !d) return "Agenda";
-    const dateObj = new Date(y, m - 1, d);
+    if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) return "Agenda";
+    const dateObj = new Date(y, m, d);
     const formatted = new Intl.DateTimeFormat("id-ID", {
       weekday: "long",
       day: "numeric",

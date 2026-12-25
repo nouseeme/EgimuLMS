@@ -115,9 +115,9 @@ export function WritingWorkspaceClient({
   return (
     <div className="space-y-5">
       {/* Compact Status & Action Bar (Single status indicator, no duplication) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-border">
-        <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-          {!isStaff ? (
+      <div className="py-2.5 border-y border-border">
+        {!isStaff ? (
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <Badge tone={STATUS_TONE[initialStatus]}>
               {initialStatus === "DRAFT"
                 ? "Draft"
@@ -127,9 +127,25 @@ export function WritingWorkspaceClient({
                     ? "Perlu Revisi"
                     : "Disetujui"}
             </Badge>
-          ) : (
-            menteeOptions.length > 0 && (
-              <div className="w-full sm:w-[220px]">
+
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={isPending}
+              onClick={handleMenteeSubmit}
+              className="h-9 sm:h-7"
+            >
+              <Send className="h-3.5 w-3.5" strokeWidth={1.6} />
+              {initialStatus === "SUBMITTED"
+                ? "Kirim Pembaruan"
+                : "Kumpulkan untuk Review"}
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2">
+            {menteeOptions.length > 0 ? (
+              <div className="min-w-0 sm:w-[220px]">
                 <Select
                   value={targetMenteeId}
                   onChange={(e) =>
@@ -137,7 +153,7 @@ export function WritingWorkspaceClient({
                       `/classes/${classId}/assignments/${assignmentId}?menteeId=${e.target.value}`
                     )
                   }
-                  className="h-8 text-[12.5px] py-0"
+                  className="h-9 sm:h-8 text-[12.5px] py-0"
                   aria-label="Pilih mentee"
                 >
                   {menteeOptions.map((m) => (
@@ -148,33 +164,18 @@ export function WritingWorkspaceClient({
                   ))}
                 </Select>
               </div>
-            )
-          )}
-        </div>
+            ) : (
+              <div />
+            )}
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          {!isStaff ? (
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={isPending}
-              onClick={handleMenteeSubmit}
-            >
-              <Send className="h-3.5 w-3.5" strokeWidth={1.6} />
-              {initialStatus === "SUBMITTED"
-                ? "Kirim Pembaruan"
-                : "Kumpulkan untuk Review"}
-            </Button>
-          ) : (
-            <div className="flex items-center gap-2 w-full sm:w-[155px]">
+            <div className="min-w-0 sm:w-[155px]">
               <Select
                 value={initialStatus}
                 disabled={isPending}
                 onChange={(e) =>
                   handleMentorStatusChange(e.target.value as SubmissionStatus)
                 }
-                className="h-8 text-[12px] font-medium py-0"
+                className="h-9 sm:h-8 text-[12px] font-medium py-0"
                 aria-label="Status tugas"
               >
                 <option value="DRAFT">Draft</option>
@@ -183,8 +184,8 @@ export function WritingWorkspaceClient({
                 <option value="APPROVED">Disetujui</option>
               </Select>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Collapsible Instructions Toggle (Flexible Rich-Text Prompt) */}

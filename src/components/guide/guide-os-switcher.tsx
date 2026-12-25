@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Laptop, Monitor, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/ui/select";
 import type { DetailedOS } from "@/lib/device";
 import { OS_META } from "./guide-data";
 
@@ -100,12 +101,31 @@ export function GuideOsSwitcher({
   }, [value, movePill]);
 
   return (
-    <div
-      ref={listRef}
-      role="tablist"
-      aria-label="Pilih sistem operasi perangkat"
-      className="relative grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-[var(--radius)] bg-secondary p-1"
-    >
+    <>
+      {/* Mobile: Native radio dropdown */}
+      <div className="sm:hidden">
+        <Select
+          value={value}
+          onChange={(e) => onChange(e.target.value as DetailedOS)}
+          aria-label="Pilih sistem operasi perangkat"
+          className="h-9 text-[13px] font-medium py-0"
+        >
+          {OS_ORDER.map((os) => (
+            <option key={os} value={os}>
+              {OS_META[os].label}
+              {detectedOs === os ? " (Perangkat ini)" : ""}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      {/* Desktop/Tablet: Animated 4-pill switcher */}
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label="Pilih sistem operasi perangkat"
+        className="hidden sm:grid relative grid-cols-4 gap-1 rounded-[var(--radius)] bg-secondary p-1"
+      >
       <div
         ref={pillRef}
         aria-hidden="true"
@@ -143,6 +163,7 @@ export function GuideOsSwitcher({
           </button>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }

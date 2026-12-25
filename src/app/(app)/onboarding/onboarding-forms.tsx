@@ -219,7 +219,7 @@ export function MenteeOnboardingForm({
         </h1>
         <p className="mt-1.5 text-[14px] text-muted-foreground">
           Data ini akan tampil di kartu ringkasan profilmu agar mentor langsung
-          memahami latar belakang &amp; target beasiswamu saat review LoI.
+          memahami latar belakang &amp; target beasiswamu saat mereview tugasmu.
         </p>
       </div>
 

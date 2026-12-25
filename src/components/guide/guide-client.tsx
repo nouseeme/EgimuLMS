@@ -391,9 +391,9 @@ export function GuideClient({
 
   const searchPlaceholder =
     viewedRole === "MENTEE"
-      ? "Cari panduan: tugas LoI, review mentor, notifikasi, kalender..."
+      ? "Cari panduan: tugas menulis, review mentor, notifikasi, kalender..."
       : viewedRole === "MENTOR"
-        ? "Cari panduan: absensi, review LoI, YouTube unlisted, kalender..."
+        ? "Cari panduan: absensi, review tugas, YouTube unlisted, kalender..."
         : "Cari panduan: whitelist, inspect, YouTube unlisted, kalender...";
 
   return (

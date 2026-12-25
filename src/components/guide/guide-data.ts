@@ -149,12 +149,14 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
     guides: [
       {
         id: "mentee-writing-review",
-        title: "Mengerjakan tugas menulis (LoI / esai) & meminta review mentor",
+        title: "Mengerjakan tugas menulis & meminta review mentor",
         summary:
-          "Tulis draf langsung di portal, kumpulkan saat siap diperiksa, lalu perbaiki bagian yang diberi catatan oleh mentor.",
+          "Tulis esai, CV, proposal, atau dokumen lainnya langsung di portal, kumpulkan saat siap diperiksa, lalu perbaiki bagian yang diberi catatan mentor.",
         keywords: [
           "tugas",
           "menulis",
+          "cv",
+          "proposal",
           "loi",
           "letter of intent",
           "esai",
@@ -347,11 +349,13 @@ export const ROLE_GUIDES: Record<UserRole, RoleGuideBundle> = {
     guides: [
       {
         id: "mentor-review-loi",
-        title: "Memeriksa (review) tulisan LoI mentee",
+        title: "Memeriksa (review) tugas menulis mentee",
         summary:
-          "Beri catatan langsung pada kalimat mentee, lihat profil akademiknya di halaman yang sama, lalu perbarui status review.",
+          "Beri catatan langsung pada tulisan mentee (esai, CV, proposal, dll.), lihat profil akademiknya di halaman yang sama, lalu perbarui status review.",
         keywords: [
           "review",
+          "cv",
+          "proposal",
           "loi",
           "esai",
           "komentar",

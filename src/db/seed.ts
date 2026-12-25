@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   email_verified BOOLEAN NOT NULL DEFAULT FALSE,
   image TEXT,
+  google_image TEXT,
   role TEXT NOT NULL DEFAULT 'MENTEE',
   calendar_token TEXT NOT NULL UNIQUE,
   has_completed_tour BOOLEAN NOT NULL DEFAULT FALSE,
@@ -155,6 +156,13 @@ CREATE TABLE IF NOT EXISTS class_materials (
   order_index INTEGER NOT NULL DEFAULT 0,
   added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (class_id, material_id)
+);
+
+CREATE TABLE IF NOT EXISTS material_progress (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+  completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, material_id)
 );
 
 CREATE TABLE IF NOT EXISTS assignments (
@@ -982,6 +990,7 @@ export async function resetPgliteDatabase(
       checklist_items,
       submissions,
       assignments,
+      material_progress,
       class_materials,
       materials,
       session_slot_attendance,

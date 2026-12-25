@@ -1,8 +1,17 @@
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { classes, classMembers, comments, getDb, materials, users } from "@/db";
+import {
+  classes,
+  classMembers,
+  comments,
+  getDb,
+  materialProgress,
+  materials,
+  users,
+} from "@/db";
 import { requireUser } from "@/lib/auth";
 import { BackIconButton } from "@/components/ui/back-icon-button";
+import { MaterialProgressToggle } from "@/components/materials/material-progress-toggle";
 import { DocumentEngine } from "@/components/document-engine/document-engine";
 import { toTiptapContent } from "@/components/document-engine/types";
 import {
@@ -32,6 +41,12 @@ export default async function MaterialDetailPage({
   ]);
 
   if (!cls || !mat) notFound();
+
+  // Automatically record that this user has opened the material/video (lightweight idempotent insert)
+  await db
+    .insert(materialProgress)
+    .values({ userId: user.id, materialId: mat.id })
+    .onConflictDoNothing();
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
   const author = userMap.get(mat.authorId);
@@ -65,28 +80,37 @@ export default async function MaterialDetailPage({
 
   return (
     <div className="max-w-[760px] mx-auto px-6 py-7 space-y-6 egimu-panel-enter">
-      <div className="flex items-start gap-2">
-        <BackIconButton href={`/classes/${cls.id}`} />
-        <div className="min-w-0">
-          <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
-            {mat.title}
-          </h1>
-          <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[12.5px] text-muted-foreground">
-            <span>{author?.name ?? "Mentor"}</span>
-            {mat.tags.length > 0 && (
-              <>
-                <span>·</span>
-                <span className="flex items-center gap-1.5">
-                  {mat.tags.map((t) => (
-                    <span key={t} className="text-subtle-foreground">
-                      #{t}
-                    </span>
-                  ))}
-                </span>
-              </>
-            )}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-2 min-w-0 flex-1">
+          <BackIconButton href={`/classes/${cls.id}`} />
+          <div className="min-w-0">
+            <h1 className="text-[28px] font-bold tracking-[-0.025em] leading-tight">
+              {mat.title}
+            </h1>
+            <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[12.5px] text-muted-foreground">
+              <span>{author?.name ?? "Mentor"}</span>
+              {mat.tags.length > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="flex items-center gap-1.5">
+                    {mat.tags.map((t) => (
+                      <span key={t} className="text-subtle-foreground">
+                        #{t}
+                      </span>
+                    ))}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
+
+        <MaterialProgressToggle
+          materialId={mat.id}
+          materialType={mat.type}
+          initialCompleted={true}
+          revalidateTargets={[`/classes/${cls.id}`]}
+        />
       </div>
 
       {mat.type === "VIDEO" && mat.youtubeVideoId && (

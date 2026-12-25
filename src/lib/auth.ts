@@ -137,6 +137,7 @@ function createBetterAuth(db: any) {
               data: {
                 ...user,
                 email,
+                googleImage: user.image ?? null,
                 role: assignedRole,
                 calendarToken: crypto.randomUUID(),
                 hasCompletedTour: false,

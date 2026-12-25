@@ -27,6 +27,7 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  googleImage: text("google_image"),
   role: text("role").$type<UserRole>().notNull().default("MENTEE"),
   calendarToken: text("calendar_token").notNull().unique(),
   hasCompletedTour: boolean("has_completed_tour").notNull().default(false),
@@ -268,6 +269,22 @@ export const classMaterials = pgTable(
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.classId, table.materialId] })]
+);
+
+export const materialProgress = pgTable(
+  "material_progress",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    materialId: text("material_id")
+      .notNull()
+      .references(() => materials.id, { onDelete: "cascade" }),
+    completedAt: timestamp("completed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.materialId] })]
 );
 
 // ============================================================================

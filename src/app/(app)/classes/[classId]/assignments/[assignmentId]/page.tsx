@@ -15,6 +15,7 @@ import {
 } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { BackIconButton } from "@/components/ui/back-icon-button";
+import { DeadlineBadge } from "@/components/ui/deadline-badge";
 import {
   normalizeInlineComments,
   toTiptapContent,
@@ -174,11 +175,17 @@ export default async function AssignmentDetailPage({
 
     return (
       <div className="max-w-[1120px] mx-auto px-6 py-7 space-y-5 egimu-panel-enter">
-        <div className="flex items-center gap-2">
-          <BackIconButton href={`/classes/${cls.id}`} />
-          <h1 className="text-[26px] font-bold tracking-[-0.025em] leading-tight">
-            {asg.title}
-          </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <BackIconButton href={`/classes/${cls.id}`} />
+            <h1 className="text-[26px] font-bold tracking-[-0.025em] leading-tight">
+              {asg.title}
+            </h1>
+          </div>
+          <DeadlineBadge
+            dueDateIso={asg.dueDateUtc ? asg.dueDateUtc.toISOString() : null}
+            isCompleted={!isStaff && targetSub?.status === "APPROVED"}
+          />
         </div>
 
         <WritingWorkspaceClient
@@ -267,11 +274,20 @@ export default async function AssignmentDetailPage({
 
   return (
     <div className="max-w-[760px] mx-auto px-6 py-7 space-y-5 egimu-panel-enter">
-      <div className="flex items-center gap-2">
-        <BackIconButton href={`/classes/${cls.id}`} />
-        <h1 className="text-[26px] font-bold tracking-[-0.025em] leading-tight">
-          {asg.title}
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <BackIconButton href={`/classes/${cls.id}`} />
+          <h1 className="text-[26px] font-bold tracking-[-0.025em] leading-tight">
+            {asg.title}
+          </h1>
+        </div>
+        <DeadlineBadge
+          dueDateIso={asg.dueDateUtc ? asg.dueDateUtc.toISOString() : null}
+          isCompleted={
+            checklistDTOs.length > 0 &&
+            checklistDTOs.every((i) => i.isCompletedByMe)
+          }
+        />
       </div>
 
       {instructionContent && (

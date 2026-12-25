@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Check,
   CheckCheck,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -15,13 +16,16 @@ import {
   PenLine,
   Play,
   Plus,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeadlineBadge } from "@/components/ui/deadline-badge";
 import { LocalTime } from "@/components/ui/local-time";
+import { Select } from "@/components/ui/select";
 import { getYouTubeThumbnail } from "@/lib/youtube";
 import {
   completeSessionAction,
@@ -76,6 +80,8 @@ export interface ClassMaterialDTO {
   tags: string[];
   youtubeVideoId: string | null;
   isShared: boolean;
+  isCompletedByMe: boolean;
+  completedMenteeIds: string[];
 }
 
 export interface ClassAssignmentDTO {
@@ -83,6 +89,8 @@ export interface ClassAssignmentDTO {
   type: "WRITING" | "CHECKLIST";
   title: string;
   description: string;
+  dueDateIso: string | null;
+  isCompletedByMe: boolean;
   statusLabel: string;
   statusTone: "gray" | "blue" | "amber" | "green";
 }
@@ -138,6 +146,9 @@ export function ClassTabsClient({
     return firstSlotId ? { [firstSlotId]: true } : {};
   });
   const [openMentees, setOpenMentees] = useState<Record<string, boolean>>({});
+  const [openMatProgressId, setOpenMatProgressId] = useState<string | null>(
+    null
+  );
 
   // Optimistic local attendance map for instant zero-lag toggling + 1s debounced bulk save
   const [localAttendance, setLocalAttendance] = useState<
@@ -241,7 +252,7 @@ export function ClassTabsClient({
         key={ses.id}
         className="rounded-[var(--radius)] border border-border bg-background overflow-hidden"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-secondary/35">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 bg-secondary/35">
           <button
             type="button"
             aria-expanded={isOpen}
@@ -259,9 +270,9 @@ export function ClassTabsClient({
                 strokeWidth={1.6}
               />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[14.5px] font-semibold text-foreground">
+                <span className="text-[14.5px] font-semibold text-foreground leading-snug">
                   {ses.title}
                 </span>
                 <Badge tone={ses.status === "COMPLETED" ? "green" : "blue"}>
@@ -275,15 +286,26 @@ export function ClassTabsClient({
                   )}
                 </Badge>
               </div>
-              <p className="text-[12px] text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
+              <div className="text-[12px] text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {firstSlot && (
-                  <LocalTime utcIso={firstSlot.startTimeUtc} mode="date" />
+                  <span className="whitespace-nowrap">
+                    <LocalTime utcIso={firstSlot.startTimeUtc} mode="date" />
+                  </span>
                 )}
-                <span>·</span>
-                <span>{ses.mentorName}</span>
-                <span>·</span>
-                <span>{ses.totalHours} Jam</span>
-              </p>
+                <span aria-hidden="true" className="text-subtle-foreground/60">
+                  ·
+                </span>
+                <span className="whitespace-nowrap">{ses.totalHours} Jam</span>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline text-subtle-foreground/60"
+                >
+                  ·
+                </span>
+                <span className="w-full sm:w-auto text-subtle-foreground sm:text-muted-foreground">
+                  {ses.mentorName}
+                </span>
+              </div>
             </div>
           </button>
 
@@ -294,6 +316,7 @@ export function ClassTabsClient({
               size="sm"
               disabled={isPending}
               onClick={() => handleCompleteSession(ses.id)}
+              className="w-full sm:w-auto justify-center h-9 sm:h-7 shrink-0"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={1.7} />
               Selesaikan Sesi
@@ -377,7 +400,7 @@ export function ClassTabsClient({
                             variant: "outline",
                             size: "sm",
                           }),
-                          "self-start sm:self-auto shrink-0 ml-5 sm:ml-0"
+                          "w-full sm:w-auto justify-center h-9 sm:h-7 shrink-0"
                         )}
                       >
                         Gabung Google Meet · Jam {slot.hourIndex}
@@ -390,7 +413,7 @@ export function ClassTabsClient({
                     <div className="border-t border-[var(--border-subtle)] bg-secondary/20 px-3.5 sm:px-4 py-3 sm:pl-14 space-y-2.5">
                       {isStaff ? (
                         <>
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <p className="text-[11.5px] font-medium text-subtle-foreground uppercase tracking-[0.04em]">
                                 Absensi Jam {slot.hourIndex}
@@ -413,6 +436,7 @@ export function ClassTabsClient({
                               onClick={() =>
                                 handleInstantMarkAllPresent(slot.id)
                               }
+                              className="h-8 sm:h-7"
                             >
                               <CheckCheck
                                 className="h-3.5 w-3.5"
@@ -430,22 +454,69 @@ export function ClassTabsClient({
                             <div className="divide-y divide-[var(--border-subtle)]">
                               {mentees.map((mentee) => {
                                 const current = slotAtt[mentee.id];
+                                const currentTone = ATTENDANCE_OPTIONS.find(
+                                  (o) => o.value === current
+                                )?.tone;
                                 return (
                                   <div
                                     key={mentee.id}
-                                    className="py-2 flex flex-wrap items-center justify-between gap-2"
+                                    className="py-2 flex items-center justify-between gap-3"
                                   >
-                                    <div className="flex items-center gap-2 min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0 flex-1">
                                       <Avatar
                                         name={mentee.name}
                                         image={mentee.image}
                                         size="xs"
                                       />
-                                      <span className="text-[13px] text-foreground truncate">
+                                      <span className="text-[13.5px] sm:text-[13px] font-medium sm:font-normal text-foreground truncate">
                                         {mentee.name}
                                       </span>
                                     </div>
-                                    <div className="flex items-center gap-1">
+
+                                    {/* Mobile: Native radio dropdown (compact single row, zero wrapping) */}
+                                    <div className="sm:hidden w-[124px] shrink-0">
+                                      <Select
+                                        value={current ?? ""}
+                                        onChange={(e) => {
+                                          const val = e.target
+                                            .value as AttendanceStatus;
+                                          if (val) {
+                                            handleInstantToggleAttendance(
+                                              slot.id,
+                                              mentee.id,
+                                              val
+                                            );
+                                          }
+                                        }}
+                                        aria-label={`Status kehadiran ${mentee.name}`}
+                                        className={cn(
+                                          "h-9 text-[12.5px] font-medium py-0",
+                                          currentTone === "green" &&
+                                            "bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border-[var(--badge-green-border)]",
+                                          currentTone === "amber" &&
+                                            "bg-[var(--badge-amber-bg)] text-[var(--badge-amber-fg)] border-[var(--badge-amber-border)]",
+                                          currentTone === "blue" &&
+                                            "bg-[var(--badge-blue-bg)] text-[var(--badge-blue-fg)] border-[var(--badge-blue-border)]",
+                                          currentTone === "red" &&
+                                            "bg-[var(--badge-red-bg)] text-[var(--badge-red-fg)] border-[var(--badge-red-border)]"
+                                        )}
+                                      >
+                                        <option value="" disabled>
+                                          Pilih status
+                                        </option>
+                                        {ATTENDANCE_OPTIONS.map((opt) => (
+                                          <option
+                                            key={opt.value}
+                                            value={opt.value}
+                                          >
+                                            {opt.label}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                    </div>
+
+                                    {/* Desktop: Instant 1-click pills */}
+                                    <div className="hidden sm:flex items-center gap-1 shrink-0">
                                       {ATTENDANCE_OPTIONS.map((opt) => {
                                         const selected = current === opt.value;
                                         return (
@@ -460,7 +531,7 @@ export function ClassTabsClient({
                                               )
                                             }
                                             className={cn(
-                                              "egimu-press rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11.5px] font-medium cursor-pointer transition-colors",
+                                              "egimu-press rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11.5px] font-medium text-center cursor-pointer transition-colors",
                                               selected
                                                 ? opt.tone === "green"
                                                   ? "bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border-[var(--badge-green-border)]"
@@ -509,45 +580,54 @@ export function ClassTabsClient({
   return (
     <div className="space-y-6">
       {/* 5 Notion-style Tabs */}
-      <div className="flex items-center justify-between flex-wrap gap-3 border-b border-border">
-        <div
-          role="tablist"
-          aria-label="Navigasi ruang kelas"
-          className="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar max-w-full"
-        >
-          {[
-            { id: "sessions", label: `Sesi & Absensi (${sessions.length})` },
-            { id: "materials", label: `Materi (${textMaterials.length})` },
-            { id: "videos", label: `Video (${videoMaterials.length})` },
-            { id: "assignments", label: `Tugas (${assignments.length})` },
-            { id: "mentees", label: `Daftar Mentee (${mentees.length})` },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={cn(
-                  "px-3 py-2 text-[13.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer",
-                  active
-                    ? "border-foreground font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:border-b sm:border-border">
+        <div className="relative min-w-0 flex-1 border-b border-border sm:border-b-0">
+          <div
+            role="tablist"
+            aria-label="Navigasi ruang kelas"
+            className="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar max-w-full pr-6 sm:pr-0"
+          >
+            {[
+              { id: "sessions", label: `Sesi & Absensi (${sessions.length})` },
+              { id: "materials", label: `Materi (${textMaterials.length})` },
+              { id: "videos", label: `Video (${videoMaterials.length})` },
+              { id: "assignments", label: `Tugas (${assignments.length})` },
+              { id: "mentees", label: `Daftar Mentee (${mentees.length})` },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                  className={cn(
+                    "px-3 py-2.5 sm:py-2 text-[13.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer",
+                    active
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-7 bg-gradient-to-l from-background to-transparent"
+          />
         </div>
 
         {isStaff && activeTab === "sessions" && (
-          <div className="pb-2">
+          <div className="sm:pb-2 shrink-0">
             <Link
               href={`/classes/${classId}/sessions/new`}
-              className={buttonVariants({ variant: "primary", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "primary", size: "sm" }),
+                "w-full sm:w-auto justify-center h-9 sm:h-7"
+              )}
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
               Buat Sesi
@@ -555,10 +635,13 @@ export function ClassTabsClient({
           </div>
         )}
         {isStaff && (activeTab === "materials" || activeTab === "videos") && (
-          <div className="pb-2">
+          <div className="sm:pb-2 shrink-0">
             <Link
               href={`/classes/${classId}/materials/new`}
-              className={buttonVariants({ variant: "primary", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "primary", size: "sm" }),
+                "w-full sm:w-auto justify-center h-9 sm:h-7"
+              )}
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
               Tambah Materi / Video
@@ -566,10 +649,13 @@ export function ClassTabsClient({
           </div>
         )}
         {isStaff && activeTab === "assignments" && (
-          <div className="pb-2">
+          <div className="sm:pb-2 shrink-0">
             <Link
               href={`/classes/${classId}/assignments/new`}
-              className={buttonVariants({ variant: "primary", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "primary", size: "sm" }),
+                "w-full sm:w-auto justify-center h-9 sm:h-7"
+              )}
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
               Buat Tugas
@@ -626,95 +712,347 @@ export function ClassTabsClient({
 
       {/* TAB 2: MATERI */}
       {activeTab === "materials" && (
-        <div>
+        <div className="space-y-4">
           {textMaterials.length === 0 ? (
             <div className="rounded-[var(--radius)] border border-border px-5 py-10 text-center text-[13.5px] text-muted-foreground">
               Belum ada materi bacaan.
             </div>
           ) : (
-            <div className="divide-y divide-border border-y border-border">
-              {textMaterials.map((m) => (
-                <Link
-                  key={m.id}
-                  href={`/classes/${classId}/materials/${m.id}`}
-                  className="flex items-center justify-between gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <FileText
-                      className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
-                      strokeWidth={1.6}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-medium text-foreground truncate">
-                        {m.title}
-                      </p>
-                      <p className="text-[12px] text-subtle-foreground mt-0.5">
-                        {m.authorName}
-                      </p>
+            <>
+              {/* Progress Summary Bar */}
+              {(() => {
+                if (!isStaff) {
+                  const doneCount = textMaterials.filter(
+                    (m) => m.isCompletedByMe
+                  ).length;
+                  const pct = Math.round(
+                    (doneCount / textMaterials.length) * 100
+                  );
+                  return (
+                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="text-muted-foreground">
+                          Progres materi bacaan
+                        </span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {doneCount}/{textMaterials.length} selesai ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--badge-green-fg)] transition-[width] duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {m.tags.map((t) => (
-                      <Badge key={t} tone="gray">
-                        #{t}
-                      </Badge>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
+                  );
+                }
+
+                if (mentees.length > 0) {
+                  const totalPossible = textMaterials.length * mentees.length;
+                  const totalDone = textMaterials.reduce(
+                    (acc, m) => acc + m.completedMenteeIds.length,
+                    0
+                  );
+                  const avgPct = Math.round((totalDone / totalPossible) * 100);
+                  return (
+                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="text-muted-foreground">
+                          Rata-rata penyelesaian materi kelas
+                        </span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {avgPct}% ({mentees.length} mentee)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary transition-[width] duration-300"
+                          style={{ width: `${avgPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
+              <div className="divide-y divide-border border-y border-border">
+                {textMaterials.map((m) => {
+                  const doneSet = new Set(m.completedMenteeIds);
+                  const showBreakdown = isStaff && openMatProgressId === m.id;
+                  return (
+                    <div
+                      key={m.id}
+                      className={cn(
+                        !isStaff &&
+                          m.isCompletedByMe &&
+                          "border-l-2 border-l-[var(--badge-green-fg)] pl-2.5 -ml-2.5"
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-3 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors">
+                        <Link
+                          href={`/classes/${classId}/materials/${m.id}`}
+                          className="flex items-start gap-3 min-w-0 flex-1"
+                        >
+                          {!isStaff && m.isCompletedByMe ? (
+                            <CheckCircle2
+                              className="h-4 w-4 text-[var(--badge-green-fg)] mt-0.5 shrink-0"
+                              strokeWidth={2}
+                            />
+                          ) : (
+                            <FileText
+                              className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
+                              strokeWidth={1.6}
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-medium text-foreground truncate">
+                              {m.title}
+                            </p>
+                            <p className="text-[12px] text-subtle-foreground mt-0.5">
+                              {m.authorName}
+                              {!isStaff && m.isCompletedByMe && (
+                                <span className="text-[var(--badge-green-fg)]">
+                                  {" "}
+                                  · Sudah dibaca
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </Link>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isStaff && mentees.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenMatProgressId(
+                                  showBreakdown ? null : m.id
+                                )
+                              }
+                              className="egimu-press inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-border bg-background px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
+                            >
+                              <Users className="h-3 w-3" strokeWidth={1.6} />
+                              {m.completedMenteeIds.length}/{mentees.length}
+                            </button>
+                          )}
+                          {m.tags.map((t) => (
+                            <Badge key={t} tone="gray" className="hidden sm:inline-flex">
+                              #{t}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      {showBreakdown && (
+                        <div className="pb-3 pt-1 pl-7 pr-2">
+                          <div className="rounded-[var(--radius)] border border-border bg-secondary/35 p-3 space-y-2 text-[12px]">
+                            <p className="font-medium text-foreground">
+                              Status baca mentee ({m.completedMenteeIds.length}/
+                              {mentees.length})
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {mentees.map((mt) => {
+                                const done = doneSet.has(mt.id);
+                                return (
+                                  <Badge
+                                    key={mt.id}
+                                    tone={done ? "green" : "gray"}
+                                  >
+                                    {done && (
+                                      <Check
+                                        className="h-3 w-3"
+                                        strokeWidth={2.2}
+                                      />
+                                    )}
+                                    {mt.name}
+                                  </Badge>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       )}
 
       {/* TAB 3: VIDEO */}
       {activeTab === "videos" && (
-        <div>
+        <div className="space-y-4">
           {videoMaterials.length === 0 ? (
             <div className="rounded-[var(--radius)] border border-border px-5 py-10 text-center text-[13.5px] text-muted-foreground">
               Belum ada video atau rekaman.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {videoMaterials.map((v) => (
-                <Link
-                  key={v.id}
-                  href={`/classes/${classId}/materials/${v.id}`}
-                  className="group rounded-[var(--radius)] border border-border overflow-hidden bg-background hover:border-foreground/20 transition-colors"
-                >
-                  <div className="relative aspect-video bg-secondary overflow-hidden">
-                    {v.youtubeVideoId && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={getYouTubeThumbnail(v.youtubeVideoId)}
-                        alt={v.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-foreground/15 flex items-center justify-center group-hover:bg-foreground/25 transition-colors">
-                      <span className="h-9 w-9 rounded-full bg-background/95 text-foreground flex items-center justify-center shadow-sm">
-                        <Play className="h-4 w-4 fill-current ml-0.5" />
-                      </span>
+            <>
+              {/* Video Progress Summary Bar */}
+              {(() => {
+                if (!isStaff) {
+                  const doneCount = videoMaterials.filter(
+                    (v) => v.isCompletedByMe
+                  ).length;
+                  const pct = Math.round(
+                    (doneCount / videoMaterials.length) * 100
+                  );
+                  return (
+                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="text-muted-foreground">
+                          Progres video &amp; rekaman
+                        </span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {doneCount}/{videoMaterials.length} ditonton ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--badge-green-fg)] transition-[width] duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-3 space-y-1">
-                    <p className="text-[13.5px] font-medium text-foreground line-clamp-2 leading-snug">
-                      {v.title}
-                    </p>
-                    <p className="text-[12px] text-subtle-foreground">
-                      {v.authorName}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                  );
+                }
+
+                if (mentees.length > 0) {
+                  const totalPossible = videoMaterials.length * mentees.length;
+                  const totalDone = videoMaterials.reduce(
+                    (acc, v) => acc + v.completedMenteeIds.length,
+                    0
+                  );
+                  const avgPct = Math.round((totalDone / totalPossible) * 100);
+                  return (
+                    <div className="rounded-[var(--radius)] border border-border bg-secondary/35 px-3.5 py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="text-muted-foreground">
+                          Rata-rata video ditonton kelas
+                        </span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {avgPct}% ({mentees.length} mentee)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-border/80 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary transition-[width] duration-300"
+                          style={{ width: `${avgPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {videoMaterials.map((v) => {
+                  const doneSet = new Set(v.completedMenteeIds);
+                  const showBreakdown = isStaff && openMatProgressId === v.id;
+                  return (
+                    <div
+                      key={v.id}
+                      className="rounded-[var(--radius)] border border-border overflow-hidden bg-background hover:border-foreground/20 transition-colors flex flex-col"
+                    >
+                      <Link
+                        href={`/classes/${classId}/materials/${v.id}`}
+                        className="group block flex-1"
+                      >
+                        <div className="relative aspect-video bg-secondary overflow-hidden">
+                          {v.youtubeVideoId && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={getYouTubeThumbnail(v.youtubeVideoId)}
+                              alt={v.title}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-foreground/15 flex items-center justify-center group-hover:bg-foreground/25 transition-colors">
+                            <span className="h-9 w-9 rounded-full bg-background/95 text-foreground flex items-center justify-center shadow-sm">
+                              <Play className="h-4 w-4 fill-current ml-0.5" />
+                            </span>
+                          </div>
+                          {!isStaff && v.isCompletedByMe && (
+                            <>
+                              <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border border-[var(--badge-green-border)] px-1.5 py-0.5 text-[11px] font-medium">
+                                <Check className="h-3 w-3" strokeWidth={2.2} />
+                                Ditonton
+                              </span>
+                              <div className="absolute bottom-0 inset-x-0 h-1 bg-[var(--badge-green-fg)]" />
+                            </>
+                          )}
+                        </div>
+                        <div className="p-3 space-y-1">
+                          <p className="text-[13.5px] font-medium text-foreground line-clamp-2 leading-snug">
+                            {v.title}
+                          </p>
+                          <p className="text-[12px] text-subtle-foreground">
+                            {v.authorName}
+                          </p>
+                        </div>
+                      </Link>
+
+                      {isStaff && mentees.length > 0 && (
+                        <div className="px-3 pb-3 pt-1 border-t border-[var(--border-subtle)] space-y-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenMatProgressId(showBreakdown ? null : v.id)
+                            }
+                            className="w-full flex items-center justify-between text-[11.5px] text-muted-foreground hover:text-foreground cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="h-3 w-3" strokeWidth={1.6} />
+                              Ditonton {v.completedMenteeIds.length}/
+                              {mentees.length} mentee
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                "h-3.5 w-3.5 transition-transform",
+                                showBreakdown && "rotate-180"
+                              )}
+                            />
+                          </button>
+                          {showBreakdown && (
+                            <div className="flex flex-wrap gap-1 pt-1">
+                              {mentees.map((mt) => {
+                                const done = doneSet.has(mt.id);
+                                return (
+                                  <Badge
+                                    key={mt.id}
+                                    tone={done ? "green" : "gray"}
+                                  >
+                                    {done && (
+                                      <Check
+                                        className="h-2.5 w-2.5"
+                                        strokeWidth={2.2}
+                                      />
+                                    )}
+                                    {mt.name}
+                                  </Badge>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       )}
 
-      {/* TAB 4: TUGAS — Minimal status labels only */}
+      {/* TAB 4: TUGAS — Status + Deadline */}
       {activeTab === "assignments" && (
         <div>
           {assignments.length === 0 ? (
@@ -731,14 +1069,23 @@ export function ClassTabsClient({
                     href={`/classes/${classId}/assignments/${asg.id}`}
                     className="flex items-center justify-between gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0">
                       <Icon
-                        className="h-4 w-4 text-subtle-foreground shrink-0"
+                        className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
                         strokeWidth={1.6}
                       />
-                      <p className="text-[14px] font-medium text-foreground truncate">
-                        {asg.title}
-                      </p>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-[14px] font-medium text-foreground truncate">
+                          {asg.title}
+                        </p>
+                        {asg.dueDateIso && (
+                          <DeadlineBadge
+                            dueDateIso={asg.dueDateIso}
+                            isCompleted={asg.isCompletedByMe}
+                            compact
+                          />
+                        )}
+                      </div>
                     </div>
                     <Badge tone={asg.statusTone}>{asg.statusLabel}</Badge>
                   </Link>
@@ -793,6 +1140,18 @@ export function ClassTabsClient({
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      {(textMaterials.length > 0 ||
+                        videoMaterials.length > 0) && (
+                        <span className="hidden md:inline-flex items-center gap-1 text-[11.5px] text-subtle-foreground tabular-nums">
+                          {textMaterials.length > 0 &&
+                            `Materi ${textMaterials.filter((tm) => tm.completedMenteeIds.includes(m.id)).length}/${textMaterials.length}`}
+                          {textMaterials.length > 0 &&
+                            videoMaterials.length > 0 &&
+                            " · "}
+                          {videoMaterials.length > 0 &&
+                            `Video ${videoMaterials.filter((vm) => vm.completedMenteeIds.includes(m.id)).length}/${videoMaterials.length}`}
+                        </span>
+                      )}
                       {m.profile && (
                         <Badge
                           tone={

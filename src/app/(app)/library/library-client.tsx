@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpDown,
+  Check,
+  CheckCircle2,
   FileText,
   Filter,
   Layers,
@@ -27,6 +29,7 @@ export interface LibraryMaterialDTO {
   youtubeVideoId: string | null;
   createdAtIso: string;
   href: string;
+  isCompleted?: boolean;
 }
 
 export function ResourceLibraryClient({
@@ -148,8 +151,8 @@ export function ResourceLibraryClient({
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <div className="relative flex items-center col-span-2 sm:w-[210px] sm:order-last sm:ml-auto">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
+          <div className="relative flex items-center col-span-3 sm:w-[210px] sm:order-last sm:ml-auto">
             <Search
               className="h-3.5 w-3.5 text-subtle-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={1.6}
@@ -159,7 +162,7 @@ export function ResourceLibraryClient({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari judul atau tag..."
               aria-label="Cari resource"
-              className="h-8 pl-7 pr-2.5 w-full text-[12.5px]"
+              className="h-9 sm:h-8 pl-7 pr-2.5 w-full text-[12.5px]"
             />
           </div>
 
@@ -168,7 +171,7 @@ export function ResourceLibraryClient({
             <Select
               value={tagFilter}
               onChange={(e) => setTagFilter(e.target.value)}
-              className="h-8 text-[12px] py-0"
+              className="h-9 sm:h-8 text-[12px] py-0"
               aria-label="Filter tag"
             >
               <option value="ALL">Semua Tag</option>
@@ -185,7 +188,7 @@ export function ResourceLibraryClient({
             <Select
               value={groupBy}
               onChange={(e) => setGroupBy(e.target.value as typeof groupBy)}
-              className="h-8 text-[12px] py-0"
+              className="h-9 sm:h-8 text-[12px] py-0"
               aria-label="Group resource"
             >
               <option value="none">Tanpa Group</option>
@@ -194,12 +197,12 @@ export function ResourceLibraryClient({
             </Select>
           </div>
 
-          <div className="flex items-center gap-1.5 col-span-2 sm:col-span-1 min-w-0 sm:w-[132px]">
+          <div className="flex items-center gap-1.5 min-w-0 sm:w-[132px]">
             <ArrowUpDown className="h-3.5 w-3.5 text-subtle-foreground shrink-0 hidden sm:block" strokeWidth={1.6} />
             <Select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="h-8 text-[12px] py-0"
+              className="h-9 sm:h-8 text-[12px] py-0"
               aria-label="Urutkan resource"
             >
               <option value="newest">Terbaru</option>
@@ -233,19 +236,36 @@ export function ResourceLibraryClient({
                     <Link
                       key={item.id}
                       href={item.href}
-                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors"
+                      className={cn(
+                        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 py-3.5 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-secondary/60 transition-colors",
+                        item.isCompleted &&
+                          "border-l-2 border-l-[var(--badge-green-fg)] pl-3"
+                      )}
                     >
                       <div className="flex items-start gap-3 min-w-0">
-                        <FileText
-                          className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
-                          strokeWidth={1.6}
-                        />
+                        {item.isCompleted ? (
+                          <CheckCircle2
+                            className="h-4 w-4 text-[var(--badge-green-fg)] mt-0.5 shrink-0"
+                            strokeWidth={2}
+                          />
+                        ) : (
+                          <FileText
+                            className="h-4 w-4 text-subtle-foreground mt-0.5 shrink-0"
+                            strokeWidth={1.6}
+                          />
+                        )}
                         <div className="min-w-0">
                           <p className="text-[14px] font-medium text-foreground sm:truncate leading-snug">
                             {item.title}
                           </p>
                           <p className="text-[12px] text-subtle-foreground mt-0.5">
                             {item.authorName}
+                            {item.isCompleted && (
+                              <span className="text-[var(--badge-green-fg)]">
+                                {" "}
+                                · Sudah dibaca
+                              </span>
+                            )}
                           </p>
                         </div>
                       </div>
@@ -285,6 +305,15 @@ export function ResourceLibraryClient({
                             <Play className="h-4 w-4 fill-current ml-0.5" />
                           </span>
                         </div>
+                        {item.isCompleted && (
+                          <>
+                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--badge-green-bg)] text-[var(--badge-green-fg)] border border-[var(--badge-green-border)] px-1.5 py-0.5 text-[11px] font-medium">
+                              <Check className="h-3 w-3" strokeWidth={2.2} />
+                              Ditonton
+                            </span>
+                            <div className="absolute bottom-0 inset-x-0 h-1 bg-[var(--badge-green-fg)]" />
+                          </>
+                        )}
                       </div>
                       <div className="p-3 space-y-1.5">
                         <p className="text-[13.5px] font-medium text-foreground line-clamp-2 leading-snug">

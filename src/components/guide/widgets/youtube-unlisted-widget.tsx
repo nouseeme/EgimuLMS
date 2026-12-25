@@ -21,7 +21,7 @@ const UPLOAD_STEPS: Record<UploadPlatform, string[]> = {
   laptop: [
     "Buka studio.youtube.com dan masuk dengan akun Google kamu.",
     "Klik tombol Create (Buat) di kanan atas → Upload videos → pilih file rekaman.",
-    "Isi judul video yang jelas (misalnya: Sesi 3 — Bedah LoI), lalu klik Next hingga tahap Visibility.",
+    "Isi judul video yang jelas (misalnya: Sesi 3 — Bedah Esai), lalu klik Next hingga tahap Visibility.",
     "Pilih Unlisted (Tidak Publik), lalu klik Save dan salin tautan video yang muncul.",
   ],
   phone: [

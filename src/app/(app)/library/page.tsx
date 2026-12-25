@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { getDb, materials, users } from "@/db";
+import { getDb, materialProgress, materials, users } from "@/db";
 import { requireUser } from "@/lib/auth";
 import {
   ResourceLibraryClient,
@@ -14,7 +14,7 @@ export default async function LibraryPage() {
   const user = await requireUser();
   const db = await getDb();
 
-  const [sharedMaterials, allUsers] = await Promise.all([
+  const [sharedMaterials, allUsers, myProgress] = await Promise.all([
     db
       .select({
         id: materials.id,
@@ -29,9 +29,14 @@ export default async function LibraryPage() {
       .where(eq(materials.isShared, true))
       .orderBy(desc(materials.createdAt)),
     db.select({ id: users.id, name: users.name }).from(users),
+    db
+      .select({ materialId: materialProgress.materialId })
+      .from(materialProgress)
+      .where(eq(materialProgress.userId, user.id)),
   ]);
 
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
+  const completedSet = new Set(myProgress.map((p) => p.materialId));
 
   const items: LibraryMaterialDTO[] = sharedMaterials.map((m) => ({
     id: m.id,
@@ -42,6 +47,7 @@ export default async function LibraryPage() {
     youtubeVideoId: m.youtubeVideoId,
     createdAtIso: m.createdAt.toISOString(),
     href: `/library/${m.id}`,
+    isCompleted: completedSet.has(m.id),
   }));
 
   return (

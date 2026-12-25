@@ -49,7 +49,77 @@ export default async function AdminClassesPage() {
         <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
           Daftar Ruang Kelas ({allClasses.length})
         </h2>
-        <div className="overflow-x-auto border-y border-border">
+
+        {/* Mobile stacked cards */}
+        <div className="md:hidden space-y-2.5">
+          {allClasses.map((cls) => {
+            const classMentors = allMembers
+              .filter(
+                (m) => m.classId === cls.id && m.roleInClass === "MENTOR"
+              )
+              .map((m) => userMap.get(m.userId)?.name)
+              .filter(Boolean);
+            const menteeCount = allMembers.filter(
+              (m) => m.classId === cls.id && m.roleInClass === "MENTEE"
+            ).length;
+
+            return (
+              <div
+                key={cls.id}
+                className="rounded-[var(--radius)] border border-border bg-background p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-foreground leading-snug">
+                      {cls.name}
+                    </p>
+                    {cls.description && (
+                      <p className="text-[12px] text-muted-foreground line-clamp-2 mt-0.5">
+                        {cls.description}
+                      </p>
+                    )}
+                  </div>
+                  <Badge
+                    tone={
+                      cls.program === "YTB"
+                        ? "blue"
+                        : cls.program === "TDV"
+                          ? "green"
+                          : "gray"
+                    }
+                    className="shrink-0"
+                  >
+                    {cls.program}
+                  </Badge>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-[12px] text-muted-foreground">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="truncate">
+                      {classMentors.length > 0 ? classMentors.join(", ") : "—"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 shrink-0">
+                      <Users className="h-3.5 w-3.5" strokeWidth={1.6} />
+                      {menteeCount}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/classes/${cls.id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    Buka Kelas
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto border-y border-border">
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-border text-[11.5px] font-medium text-subtle-foreground">

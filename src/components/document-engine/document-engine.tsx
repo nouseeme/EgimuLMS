@@ -336,6 +336,8 @@ export function DocumentEngine({
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const draftFormRef = useRef<HTMLFormElement | null>(null);
+  const interactingActionBarRef = useRef<boolean>(false);
+  const selectionDebounceRef = useRef<number | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const fixedAutosaveMs = useMemo(() => getFixedAutosaveOverrideMs(), []);
   const autosaveDelayMsRef = useRef<number>(
@@ -597,17 +599,37 @@ export function DocumentEngine({
     };
   }, []);
 
-  function handleCanvasMouseUp() {
+  const syncSelectionFromDom = useCallback(() => {
     if (!isMentorReview || !canvasRef.current || !editor) return;
+    if (interactingActionBarRef.current) return;
+
     const sel = window.getSelection();
-    const text = sel?.toString().trim() ?? "";
-    if (text.length < 3 || !sel || sel.rangeCount === 0) {
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
       setFloatingSelection(null);
       return;
     }
 
-    const { from, to } = editor.state.selection;
     const range = sel.getRangeAt(0);
+    if (!canvasRef.current.contains(range.commonAncestorContainer)) {
+      setFloatingSelection(null);
+      return;
+    }
+
+    const text = sel.toString().trim();
+    if (text.length < 3) {
+      setFloatingSelection(null);
+      return;
+    }
+
+    let { from, to } = editor.state.selection;
+    if (from >= to) {
+      const resolved = findQuoteRangeInDoc(editor.state.doc, text);
+      if (resolved) {
+        from = resolved.from;
+        to = resolved.to;
+      }
+    }
+
     const rect = range.getBoundingClientRect();
     const containerRect = canvasRef.current.getBoundingClientRect();
 
@@ -621,6 +643,49 @@ export function DocumentEngine({
         containerRect.width - 44
       ),
     });
+  }, [isMentorReview, editor]);
+
+  // Listen to native selectionchange (essential for iOS/Android touch handles)
+  useEffect(() => {
+    if (!isMentorReview) return;
+    function onSelectionChange() {
+      if (selectionDebounceRef.current) {
+        window.clearTimeout(selectionDebounceRef.current);
+      }
+      selectionDebounceRef.current = window.setTimeout(() => {
+        syncSelectionFromDom();
+      }, 100);
+    }
+    document.addEventListener("selectionchange", onSelectionChange);
+    return () => {
+      document.removeEventListener("selectionchange", onSelectionChange);
+      if (selectionDebounceRef.current) {
+        window.clearTimeout(selectionDebounceRef.current);
+        selectionDebounceRef.current = null;
+      }
+    };
+  }, [isMentorReview, syncSelectionFromDom]);
+
+  function openDraftFromFloatingSelection() {
+    if (!floatingSelection) return;
+    setDraftQuote({
+      quote: floatingSelection.quote,
+      from: floatingSelection.from,
+      to: floatingSelection.to,
+      top: Math.max(0, floatingSelection.top + 36),
+    });
+    setActivePopover(null);
+    setFloatingSelection(null);
+    window.getSelection()?.removeAllRanges();
+  }
+
+  function handleCanvasMouseUp() {
+    syncSelectionFromDom();
+  }
+
+  function handleCanvasTouchEnd() {
+    if (!isMentorReview) return;
+    window.setTimeout(() => syncSelectionFromDom(), 120);
   }
 
   function handleCanvasClick(e: React.MouseEvent) {
@@ -1065,6 +1130,7 @@ export function DocumentEngine({
         <div
           ref={canvasRef}
           onMouseUp={handleCanvasMouseUp}
+          onTouchEnd={handleCanvasTouchEnd}
           onClick={handleCanvasClick}
           className={cn(
             "relative egimu-editor",
@@ -1072,29 +1138,19 @@ export function DocumentEngine({
             showCommentRail && "md:pr-12"
           )}
         >
-          {/* Floating Minimal Comment Icon Button on Selection (Mentor Review) */}
-          {isMentorReview && floatingSelection && (
+          {/* Floating Minimal Comment Icon Button on Selection (Desktop Mentor Review) */}
+          {isMentorReview && floatingSelection && !draftQuote && (
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                setDraftQuote({
-                  quote: floatingSelection.quote,
-                  from: floatingSelection.from,
-                  to: floatingSelection.to,
-                  top: Math.max(0, floatingSelection.top + 36),
-                });
-                setActivePopover(null);
-                setFloatingSelection(null);
-                window.getSelection()?.removeAllRanges();
-              }}
+              onClick={openDraftFromFloatingSelection}
               style={{
                 top: floatingSelection.top,
                 left: floatingSelection.left,
               }}
               title="Tambah komentar"
               aria-label="Tambah komentar"
-              className="egimu-popover-enter origin-top egimu-press absolute z-30 h-8 w-8 rounded-full bg-background border border-border shadow-[var(--shadow-popover)] inline-flex items-center justify-center text-foreground hover:text-primary hover:border-primary/40 cursor-pointer"
+              className="hidden md:inline-flex egimu-popover-enter origin-top egimu-press absolute z-30 h-8 w-8 rounded-full bg-background border border-border shadow-[var(--shadow-popover)] items-center justify-center text-foreground hover:text-primary hover:border-primary/40 cursor-pointer"
             >
               <MessageSquarePlus className="h-4 w-4" strokeWidth={1.7} />
             </button>
@@ -1160,8 +1216,11 @@ export function DocumentEngine({
                   "--popover-top": `${draftQuote.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[300px] rounded-[var(--radius-lg)] bg-popover p-3.5 space-y-2.5 shadow-[var(--shadow-popover)] ring-1 ring-border/50 egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[300px] rounded-[var(--radius-lg)] bg-popover p-3.5 space-y-2.5 shadow-[var(--shadow-popover)] ring-1 ring-border/50 egimu-popover-enter origin-bottom md:origin-top-right"
             >
+              <p className="text-[11.5px] text-subtle-foreground truncate border-l-2 border-primary/40 pl-2">
+                &ldquo;{draftQuote.quote}&rdquo;
+              </p>
               <textarea
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
@@ -1169,7 +1228,7 @@ export function DocumentEngine({
                 placeholder="Tulis komentar..."
                 aria-label="Tulis komentar"
                 autoFocus
-                className="w-full resize-none bg-transparent text-[13.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none leading-relaxed"
+                className="w-full resize-none bg-transparent text-[16px] md:text-[13.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none leading-relaxed"
               />
               <div className="flex items-center justify-end gap-1.5">
                 <Button
@@ -1206,7 +1265,7 @@ export function DocumentEngine({
                   "--popover-top": `${activePopover.top}px`,
                 } as React.CSSProperties
               }
-              className="fixed inset-x-3 bottom-3 z-40 max-h-[65vh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[310px] md:max-h-[420px] rounded-[var(--radius-lg)] bg-popover shadow-[var(--shadow-popover)] ring-1 ring-border/50 divide-y divide-[var(--border-subtle)] egimu-popover-enter origin-bottom md:origin-top-right"
+              className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 max-h-[65dvh] overflow-y-auto overscroll-contain md:absolute md:inset-x-auto md:bottom-auto md:top-[var(--popover-top)] md:right-9 md:w-[310px] md:max-h-[420px] rounded-[var(--radius-lg)] bg-popover shadow-[var(--shadow-popover)] ring-1 ring-border/50 divide-y divide-[var(--border-subtle)] egimu-popover-enter origin-bottom md:origin-top-right"
             >
               <button
                 type="button"
@@ -1223,6 +1282,59 @@ export function DocumentEngine({
           <EditorContent editor={editor} />
         </div>
       </div>
+
+      {/* Mobile Bottom Selection Action Bar (iOS/Android — avoids native Copy/Look Up callout bar) */}
+      {mounted &&
+        isMentorReview &&
+        floatingSelection &&
+        !draftQuote &&
+        createPortal(
+          <div
+            role="region"
+            aria-label="Aksi teks terpilih"
+            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 md:hidden flex items-center justify-between gap-2.5 rounded-[var(--radius-lg)] bg-popover border border-border pl-3.5 pr-2 py-2 shadow-[var(--shadow-popover)] egimu-popover-enter origin-bottom"
+          >
+            <p className="text-[12.5px] text-muted-foreground truncate min-w-0 flex-1">
+              &ldquo;{floatingSelection.quote}&rdquo;
+            </p>
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  interactingActionBarRef.current = true;
+                }}
+                onClick={() => {
+                  interactingActionBarRef.current = false;
+                  openDraftFromFloatingSelection();
+                }}
+                className="h-9 rounded-full px-3.5"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5" strokeWidth={1.8} />
+                Komentar
+              </Button>
+              <button
+                type="button"
+                aria-label="Batal pilih teks"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  interactingActionBarRef.current = true;
+                }}
+                onClick={() => {
+                  interactingActionBarRef.current = false;
+                  setFloatingSelection(null);
+                  window.getSelection()?.removeAllRanges();
+                }}
+                className="egimu-press h-9 w-9 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" strokeWidth={1.7} />
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Desktop Mid-Right Viewport Edge FOB (portaled to body so it always pins to webpage right edge) */}
       {mounted &&
@@ -1305,7 +1417,7 @@ export function DocumentEngine({
               onClick={() => setDrawerOpen(false)}
             />
             <aside className="egimu-drawer-right-enter relative z-10 flex h-full w-[330px] max-w-[90vw] flex-col bg-background border-l border-border shadow-[var(--shadow-popover)]">
-              <div className="flex h-12 shrink-0 items-center justify-between px-4 border-b border-[var(--border-subtle)]">
+              <div className="flex min-h-12 shrink-0 items-center justify-between px-4 pt-[env(safe-area-inset-top,0px)] border-b border-[var(--border-subtle)]">
                 <h2 className="text-[13.5px] font-semibold text-foreground">
                   Komentar ({syncedComments.length})
                 </h2>
@@ -1313,13 +1425,13 @@ export function DocumentEngine({
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Tutup panel komentar"
-                  className="egimu-press h-7 w-7 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer transition-colors"
+                  className="egimu-press h-9 w-9 -mr-1.5 rounded-full inline-flex items-center justify-center text-subtle-foreground hover:bg-secondary hover:text-foreground cursor-pointer transition-colors"
                 >
                   <X className="h-4 w-4" strokeWidth={1.7} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+              <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-[var(--border-subtle)] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
                 {syncedComments.length === 0 ? (
                   <p className="text-[13px] text-subtle-foreground px-4 py-6">
                     Belum ada komentar.
